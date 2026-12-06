@@ -52,7 +52,7 @@ The whole thing is scripted — `scripts/install-fresh.sh` partitions, formats,
 mounts and installs in one go:
 
 ```bash
-curl -LO https://raw.githubusercontent.com/myklst/nix-config/main/scripts/install-fresh.sh
+curl -LO https://raw.githubusercontent.com/myklst/nix-config/feature/first-implementation/scripts/install-fresh.sh
 DISK=/dev/nvme0n1 bash install-fresh.sh   # asks for YES to confirm the wipe
 ```
 

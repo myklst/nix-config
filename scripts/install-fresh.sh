@@ -3,14 +3,15 @@
 # shell.
 #
 # Partition layout (wipes the whole disk, irreversible):
-#   p1  1GB     ESP (FAT32) -> /boot
-#   p2  350GB   XFS         -> /home
-#   p3  rest    XFS         -> /
+#   p1  1GB     ESP (FAT32) -> /boot   label: ESP
+#   p2  350GB   XFS         -> /home   label: nixos-home
+#   p3  rest    XFS         -> /      label: nixos-root
 # Partitions are located by label, matching the fileSystems in
-# modules/local/nixos/ one to one.
+# modules/local/nixos/ one to one — if you change a label here, change it
+# there too, or the first boot lands in an emergency shell.
 #
 # Usage (in the ISO environment, network up):
-#   curl -LO https://raw.githubusercontent.com/myklst/nix-config/main/scripts/install-fresh.sh
+#   curl -LO https://raw.githubusercontent.com/myklst/nix-config/feature/first-implementation/scripts/install-fresh.sh
 #   DISK=/dev/nvme0n1 bash install-fresh.sh
 #
 # Tunables (environment variables):
@@ -98,6 +99,7 @@ nixos-install --flake "$FLAKE"
 echo
 echo "Done. Reboot, remove the USB stick, then on first boot:"
 echo "  1. Log in as root on the console once and run: passwd nixos"
-echo "     (greetd and sudo need a password; SSH doesn't — the key is seeded in the config)"
+echo "     (the greeter and sudo need a password; SSH doesn't — the key is seeded in the config)"
 echo "  2. Future config changes: ssh in and run hms (= nixos-rebuild switch --flake, pulls from GitHub)"
-echo "  3. If something looks wrong: journalctl -u greetd -b, systemctl --user status"
+echo "  3. If something looks wrong: journalctl -u greetd -b (login screen),"
+echo "     systemctl --user status (inside the session)"
