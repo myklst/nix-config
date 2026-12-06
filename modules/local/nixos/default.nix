@@ -213,10 +213,13 @@ in
             programs.git.userEmail = "nixos@example.com";
 
             # The entry point for future config changes: after pushing to
-            # GitHub, one command on the machine applies them. With no local
-            # copy on the machine, it always pulls the latest from GitHub.
+            # GitHub, one command on the machine applies them. --refresh
+            # bypasses nix's tarball cache (default TTL one hour) — without
+            # it, a switch right after a push can silently apply the previous
+            # commit. With no local copy on the machine, it always pulls the
+            # latest from GitHub.
             programs.zsh.shellAliases.hms =
-              "sudo nixos-rebuild switch --flake '${githubRepo}#nixos'";
+              "sudo nixos-rebuild switch --refresh --flake '${githubRepo}#nixos'";
           };
         }
       ];
