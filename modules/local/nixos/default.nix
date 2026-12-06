@@ -31,7 +31,7 @@ in
     inputs.nixpkgs-nixos.lib.nixosSystem {
       modules = [
         # ↓↓↓ Hardware: UEFI boot + filesystem mounts ↓↓↓
-        ({ ... }: {
+        ({ pkgs, ... }: {
           nixpkgs.hostPlatform = "x86_64-linux";
 
           boot.loader.systemd-boot.enable = true;
