@@ -42,8 +42,7 @@
           # it's what shows the "allow this app to take screenshots?" dialog.
           "org.freedesktop.impl.portal.Access" = [ "gnome" ];
           # File chooser: same backend, no extra dependencies — gives apps a
-          # native open/save dialog (Thunar-aware) instead of each toolkit's
-          # fallback.
+          # native open/save dialog instead of each toolkit's fallback.
           "org.freedesktop.impl.portal.FileChooser" = [ "gnome" ];
         };
       };
