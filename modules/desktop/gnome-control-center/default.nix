@@ -14,8 +14,20 @@
 # Kept anyway: the working panels (network, users, datetime) are genuinely
 # useful, and it costs one package. Talk to pipewire/NetworkManager through
 # D-Bus, so it works on any machine with the matching system services.
+#
+# Upstream ships the .desktop with OnlyShowIn=GNOME;, so launchers hide it on
+# every non-GNOME desktop — including this one. The override below lands in
+# ~/.local/share/applications (searched before XDG_DATA_DIRS) with that line
+# removed, making "Settings" show up in the launcher again.
 {
   homeModules.desktop = { pkgs, ... }: {
     home.packages = [ pkgs.gnome-control-center ];
+
+    xdg.dataFile."applications/org.gnome.Settings.desktop".source =
+      pkgs.runCommand "org.gnome.Settings.desktop" { } ''
+        sed '/^OnlyShowIn=/d' \
+          ${pkgs.gnome-control-center}/share/applications/org.gnome.Settings.desktop \
+          > $out
+      '';
   };
 }
