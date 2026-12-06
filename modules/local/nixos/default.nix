@@ -168,6 +168,15 @@ in
             powerOnBoot = true;
           };
 
+          # Blueman: the "Bluetooth Manager" GUI — pairing dialogs for new
+          # devices, acting as the agent bluez asks for confirmations. niri
+          # ships no agent of its own (that's a shell's job, and this desktop
+          # has none for bluetooth), so without this, pairing anything new
+          # requires bluetoothctl in a terminal. No resident daemon:
+          # blueman-manager only runs while its window is open. Pairings made
+          # once reconnect automatically and never need it again.
+          services.blueman.enable = true;
+
           # Login screen: Noctalia Greeter, matching the desktop's look.
           # Ships with nixpkgs 26.11; the module wires greetd (it runs on top
           # of it), polkit and accounts-daemon itself, and lists sessions
