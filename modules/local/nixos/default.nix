@@ -76,6 +76,13 @@ in
           time.timeZone = "Asia/Shanghai";
           i18n.defaultLocale = "en_US.UTF-8";
 
+          # Network management through NetworkManager; this also provides
+          # nmtui, the text UI to configure connections from a console
+          # (useful exactly when the network is broken and there is no
+          # desktop yet). DHCP is left to NetworkManager.
+          networking.networkmanager.enable = true;
+          networking.useDHCP = false;
+
           # Set on first install, never change after.
           system.stateVersion = "26.11";
 
@@ -132,34 +139,16 @@ in
             pulse.enable = true;
           };
 
-          # Login screen: greetd + tuigreet (plain text UI, no GUI
-          # dependencies), logging into niri. For booting straight into the
-          # desktop without a password, uncomment the autologin block.
-          services.greetd = {
+          # Login screen: Noctalia Greeter, matching the desktop's look.
+          # Ships with nixpkgs 26.11; the module wires greetd (it runs on top
+          # of it), polkit and accounts-daemon itself, and lists sessions
+          # through the standard NixOS session mechanism — the niri session
+          # below shows up automatically. For booting straight into the
+          # desktop without a password, set services.greetd.settings
+          # .initial_session (command "niri-session", user "nixos").
+          services.displayManager.noctalia-greeter = {
             enable = true;
-            settings = {
-              default_session = {
-                command =
-                  "${pkgs.tuigreet}/bin/tuigreet --time --remember --cmd ${
-                    toString (pkgs.writeShellScript "niri-from-greetd" ''
-                      # The greetd environment doesn't have the user's
-                      # ~/.nix-profile (where home-manager puts everything);
-                      # add it to PATH and XDG_DATA_DIRS first, so niri can
-                      # find ghostty, Noctalia and friends, their commands
-                      # and their .desktop files.
-                      export PATH="$HOME/.nix-profile/bin:$PATH"
-                      export XDG_DATA_DIRS="$HOME/.nix-profile/share''${XDG_DATA_DIRS:+:$XDG_DATA_DIRS}"
-                      exec niri-session
-                    '')
-                  }";
-              };
-              # Autologin session (uncomment and swap default_session above
-              # for initial_session):
-              # initial_session = {
-              #   command = "niri-session";
-              #   user = "nixos";
-              # };
-            };
+            settings.session.default = "niri";
           };
         })
 
@@ -170,12 +159,16 @@ in
         # module it can only see the system's package set anyway, and sharing
         # one nixpkgs config beats keeping two (the system layer's
         # nixpkgs.config above applies to the home layer too). useUserPackages
-        # is off: things still install into ~/.nix-profile, same as the VM
-        # and the colleagues' setups.
+        # is on: home packages install into /etc/profiles/per-user/nixos, and
+        # NixOS puts that on PATH (and into XDG_DATA_DIRS) through PAM and the
+        # systemd user manager — which is what makes everything findable in
+        # sessions started by the greeter, where no shell profile ever runs.
+        # (The VM instead uses ~/.nix-profile plus a PATH tweak in .zprofile,
+        # which only works because its niri is launched from a login shell.)
         inputs.home-manager.nixosModules.home-manager
         {
           home-manager.useGlobalPkgs = true;
-          home-manager.useUserPackages = false;
+          home-manager.useUserPackages = true;
           home-manager.users.nixos = { ... }: {
             imports = [
               config.homeModules.base       # the team's shared part
