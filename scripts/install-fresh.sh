@@ -72,15 +72,20 @@ parted -s "$DISK" -- mkpart primary xfs "${HOME_END}MiB" 100%
 wipefs -a "${PART}1" "${PART}2" "${PART}3"
 
 # ── Format + label (labels must match modules/local/nixos/) ────
-mkfs.fat  -F 32 -n ESP   "${PART}1"
-mkfs.xfs  -f    -L home  "${PART}2"
-mkfs.xfs  -f    -L root  "${PART}3"
+mkfs.fat  -F 32 -n ESP         "${PART}1"
+mkfs.xfs  -f    -L nixos-home  "${PART}2"
+mkfs.xfs  -f    -L nixos-root  "${PART}3"
 
 # ── Mount + install ────────────────────────────────────────────
-mount /dev/disk/by-label/root /mnt
+# Give udev a moment to create the /dev/disk/by-label symlinks; right after
+# mkfs they can lag behind, and the mounts below would fail with
+# "special device ... does not exist".
+udevadm settle
+
+mount /dev/disk/by-label/nixos-root /mnt
 mkdir -p /mnt/boot /mnt/home
-mount /dev/disk/by-label/ESP  /mnt/boot
-mount /dev/disk/by-label/home /mnt/home
+mount /dev/disk/by-label/ESP        /mnt/boot
+mount /dev/disk/by-label/nixos-home /mnt/home
 
 # Flakes are usually enabled in the ISO environment; this covers the case
 # they're not (after install, the system config enables them itself).
