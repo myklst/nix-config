@@ -45,8 +45,8 @@ reinstalling regenerates UUIDs, labels survive). The layout is:
 | # | size | fs | mountpoint | label |
 |---|------|----|------------|-------|
 | 1 | 1GB | FAT32 (ESP) | /boot | `ESP` |
-| 2 | 350GB | XFS | /home | `home` |
-| 3 | 40GB | swap | swap | `swap` |
+| 2 | 40GB | swap | swap | `swap` |
+| 3 | 350GB | XFS | /home | `home` |
 | 4 | rest | XFS | / | `root` |
 
 The whole thing is scripted — `scripts/install-fresh.sh` partitions, formats,
@@ -63,12 +63,12 @@ Or manually:
 parted /dev/nvme0n1 -- mklabel gpt
 parted /dev/nvme0n1 -- mkpart ESP fat32 1MiB 1025MiB
 parted /dev/nvme0n1 -- set 1 esp on
-parted /dev/nvme0n1 -- mkpart primary xfs 1025MiB 359425MiB   # 350GiB
-parted /dev/nvme0n1 -- mkpart primary linux-swap 359425MiB 400385MiB   # 40GiB
+parted /dev/nvme0n1 -- mkpart primary linux-swap 1025MiB 41985MiB   # 40GiB
+parted /dev/nvme0n1 -- mkpart primary xfs 41985MiB 400385MiB   # 350GiB
 parted /dev/nvme0n1 -- mkpart primary xfs 400385MiB 100%
 mkfs.fat -F 32 -n ESP        /dev/nvme0n1p1
-mkfs.xfs -f -L home    /dev/nvme0n1p2
-mkswap       -L swap    /dev/nvme0n1p3
+mkswap       -L swap    /dev/nvme0n1p2
+mkfs.xfs -f -L home    /dev/nvme0n1p3
 mkfs.xfs -f -L root    /dev/nvme0n1p4
 mount /dev/disk/by-label/root /mnt
 mkdir -p /mnt/boot /mnt/home

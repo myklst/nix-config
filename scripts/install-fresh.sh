@@ -4,8 +4,8 @@
 #
 # Partition layout (wipes the whole disk, irreversible):
 #   p1  1GB     ESP (FAT32) -> /boot   label: ESP
-#   p2  350GB   XFS         -> /home   label: home
-#   p3  40GB    swap        -> swap    label: swap
+#   p2  40GB    swap        -> swap    label: swap
+#   p3  350GB   XFS         -> /home   label: home
 #   p4  rest    XFS         -> /      label: root
 # Partitions are located by label, matching the fileSystems in
 # modules/local/nixos/ one to one — if you change a label here, change it
@@ -64,15 +64,15 @@ case "$DISK" in
 esac
 
 BOOT_END=$((1 + BOOT_SIZE_MIB))
-HOME_END=$((BOOT_END + HOME_SIZE_MIB))
-SWAP_END=$((HOME_END + SWAP_SIZE_MIB))
+SWAP_END=$((BOOT_END + SWAP_SIZE_MIB))
+HOME_END=$((SWAP_END + HOME_SIZE_MIB))
 
 parted -s "$DISK" -- mklabel gpt
 parted -s "$DISK" -- mkpart ESP fat32 1MiB "${BOOT_END}MiB"
 parted -s "$DISK" -- set 1 esp on
-parted -s "$DISK" -- mkpart primary xfs "${BOOT_END}MiB" "${HOME_END}MiB"
-parted -s "$DISK" -- mkpart primary linux-swap "${HOME_END}MiB" "${SWAP_END}MiB"
-parted -s "$DISK" -- mkpart primary xfs "${SWAP_END}MiB" 100%
+parted -s "$DISK" -- mkpart primary linux-swap "${BOOT_END}MiB" "${SWAP_END}MiB"
+parted -s "$DISK" -- mkpart primary xfs "${SWAP_END}MiB" "${HOME_END}MiB"
+parted -s "$DISK" -- mkpart primary xfs "${HOME_END}MiB" 100%
 
 # Wipe stale filesystem signatures off the partitions, or mounts may pick up
 # the wrong thing
@@ -80,8 +80,8 @@ wipefs -a "${PART}1" "${PART}2" "${PART}3" "${PART}4"
 
 # ── Format + label (labels must match modules/local/nixos/) ────
 mkfs.fat  -F 32 -n ESP         "${PART}1"
-mkfs.xfs  -f    -L home  "${PART}2"
-mkswap         -L swap  "${PART}3"
+mkswap         -L swap  "${PART}2"
+mkfs.xfs  -f    -L home  "${PART}3"
 mkfs.xfs  -f    -L root  "${PART}4"
 
 # ── Mount + install ────────────────────────────────────────────
