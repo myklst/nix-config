@@ -199,13 +199,12 @@ in
             home.enableNixpkgsReleaseCheck = false;
 
             # Machine-specific niri settings, include'd at the end of the
-            # shared config.kdl (see modules/desktop/niri/niri.kdl). Autostarts
-            # the network/VPN tray icon — only meaningful here, where
-            # NetworkManager runs at the system level (see
-            # modules/desktop/networkmanagerapplet/).
-            xdg.configFile."niri/local.kdl".text = ''
-              spawn-at-startup "nm-applet"
-            '';
+            # shared config.kdl (see modules/desktop/niri/niri.kdl). Network
+            # is managed through Settings, nmtui and nmcli here — the
+            # networkmanagerapplet module is deliberately not used on this
+            # machine.
+
+            xdg.configFile."niri/local.kdl".text = "";
 
             # Git identity. A per-person thing, never in the shared layer;
             # placeholders for now — remember to replace with your own.
