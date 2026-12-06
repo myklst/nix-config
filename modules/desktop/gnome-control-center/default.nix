@@ -19,13 +19,20 @@
 # every non-GNOME desktop — including this one. The override below lands in
 # ~/.local/share/applications (searched before XDG_DATA_DIRS) with that line
 # removed, making "Settings" show up in the launcher again.
+#
+# The binary itself also refuses to start off-GNOME: it checks
+# XDG_CURRENT_DESKTOP and exits with "only supported under GNOME and Unity"
+# under niri. The override rewrites Exec to preset the variable for this one
+# app — setting it session-wide would make everything believe it runs in
+# GNOME, with portal and GTK side effects we don't want.
 {
   homeModules.desktop = { pkgs, ... }: {
     home.packages = [ pkgs.gnome-control-center ];
 
     xdg.dataFile."applications/org.gnome.Settings.desktop".source =
       pkgs.runCommand "org.gnome.Settings.desktop" { } ''
-        sed '/^OnlyShowIn=/d' \
+        sed -e '/^OnlyShowIn=/d' \
+            -e 's|^Exec=gnome-control-center$|Exec=env XDG_CURRENT_DESKTOP=GNOME gnome-control-center|' \
           ${pkgs.gnome-control-center}/share/applications/org.gnome.Settings.desktop \
           > $out
       '';
