@@ -46,6 +46,25 @@
           };
         };
 
+        # Idle actions: lock after 10 minutes of inactivity, turn the
+        # monitors off after 11 (they wake on input). Upstream ships both
+        # disabled; a 2s fade overlay precedes each action — move the mouse
+        # during it and the action is cancelled. Suspend is left out on
+        # purpose (a plugged-in desk machine); to add it:
+        #   idle.behavior.suspend = { timeout = 900; action = "lock_and_suspend"; };
+        idle.behavior = {
+          lock = {
+            timeout = 600;
+            action = "lock";
+            enabled = true;
+          };
+          "screen-off" = {
+            timeout = 660;
+            action = "screen_off";
+            enabled = true;
+          };
+        };
+
         # The blurred wallpaper behind the Mod+O overview is drawn by this
         # "backdrop" layer. niri needs a layer-rule that puts it in the
         # overview background; miss either side and there's nothing to see.
