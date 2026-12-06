@@ -83,6 +83,14 @@ in
           networking.networkmanager.enable = true;
           networking.useDHCP = false;
 
+          # OpenVPN support for NetworkManager. After this, VPN profiles can
+          # be imported with:
+          #   nmcli connection import type openvpn file some.ovpn
+          # and then brought up with `nmcli connection up <name>` (nmtui
+          # doesn't do VPNs). Credentials, if the .ovpn expects them, go in
+          #   nmcli connection modify <name> +vpn.data password=...
+          networking.networkmanager.plugins = [ pkgs.networkmanager-openvpn ];
+
           # Set on first install, never change after.
           system.stateVersion = "26.11";
 
