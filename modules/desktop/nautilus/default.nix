@@ -6,14 +6,18 @@
 # shares (smb://, sftp://).
 #
 # tracker-miners powers the search box; Nautilus has no search without it.
-# No autostart needed — D-Bus starts the indexer on demand.
-#
-# inode/directory is pointed at Nautilus so "open containing folder" and
-# launcher folder entries land there.
+# No autostart needed — D-Bus starts the indexer on demand. Upstream renamed
+# the package to LocalSearch; nixpkgs 26.11 has the new name, 25.05 (the VM's
+# channel) still the old one — take whichever exists.
 {
   homeModules.desktop = { pkgs, ... }: {
-    home.packages = [ pkgs.nautilus pkgs.gvfs pkgs.tracker-miners ];
+    home.packages = [
+      pkgs.nautilus
+      pkgs.gvfs
+      (if pkgs ? localsearch then pkgs.localsearch else pkgs.tracker-miners)
+    ];
 
+    # "Open containing folder" and launcher folder entries land in Nautilus.
     xdg.mimeApps = {
       enable = true;
       defaultApplications."inode/directory" = [ "org.gnome.Nautilus.desktop" ];
