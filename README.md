@@ -79,6 +79,25 @@ mount /dev/disk/by-label/home /mnt/home
 nixos-install --flake 'github:myklst/nix-config#nixos'
 ```
 
+### Renaming the labels on an already-installed machine
+
+XFS cannot relabel a mounted filesystem, so the rename has to happen from a
+live USB, sequenced so no boot lands between the two states:
+
+```bash
+hms                                    # 1. new fstab (labels root/home) is now default
+sudo reboot                            # 2. boot the install USB instead (F12)
+# in the live environment:
+xfs_admin -L home /dev/nvme0n1p2      # 3. relabel while unmounted
+xfs_admin -L root  /dev/nvme0n1p3
+reboot                                # 4. boots the new generation, mounts by new labels
+```
+
+Between steps 1 and 4 a disk boot would drop to an emergency shell (fstab
+expects the new labels, partitions still carry the old ones) — do the whole
+sequence in one sitting. If xfs_admin is missing in the live ISO:
+`nix shell nixpkgs#xfsprogs`.
+
 Already installed with a different layout? Easiest is to re-run the script
 above (it wipes the disk); relabeling a different partition scheme to match
 (`xfs_admin -L`, `fatlabel`) is possible but fiddly. Then:
