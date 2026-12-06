@@ -56,12 +56,12 @@ in
           # re-applying a label once keeps them matching forever). The ESP
           # label is at most 11 characters (a FAT limitation), hence "ESP".
           fileSystems."/" = {
-            device = "/dev/disk/by-label/nixos-root";
+            device = "/dev/disk/by-label/root";
             fsType = "xfs";
             neededForBoot = true;
           };
           fileSystems."/home" = {
-            device = "/dev/disk/by-label/nixos-home";
+            device = "/dev/disk/by-label/home";
             fsType = "xfs";
           };
           fileSystems."/boot" = {

@@ -45,8 +45,8 @@ reinstalling regenerates UUIDs, labels survive). The layout is:
 | # | size | fs | mountpoint | label |
 |---|------|----|------------|-------|
 | 1 | 1GB | FAT32 (ESP) | /boot | `ESP` |
-| 2 | 350GB | XFS | /home | `nixos-home` |
-| 3 | rest | XFS | / | `nixos-root` |
+| 2 | 350GB | XFS | /home | `home` |
+| 3 | rest | XFS | / | `root` |
 
 The whole thing is scripted — `scripts/install-fresh.sh` partitions, formats,
 mounts and installs in one go:
@@ -65,12 +65,12 @@ parted /dev/nvme0n1 -- set 1 esp on
 parted /dev/nvme0n1 -- mkpart primary xfs 1025MiB 359425MiB   # 350GiB
 parted /dev/nvme0n1 -- mkpart primary xfs 359425MiB 100%
 mkfs.fat -F 32 -n ESP        /dev/nvme0n1p1
-mkfs.xfs -f -L nixos-home    /dev/nvme0n1p2
-mkfs.xfs -f -L nixos-root    /dev/nvme0n1p3
-mount /dev/disk/by-label/nixos-root /mnt
+mkfs.xfs -f -L home    /dev/nvme0n1p2
+mkfs.xfs -f -L root    /dev/nvme0n1p3
+mount /dev/disk/by-label/root /mnt
 mkdir -p /mnt/boot /mnt/home
 mount /dev/disk/by-label/ESP        /mnt/boot
-mount /dev/disk/by-label/nixos-home /mnt/home
+mount /dev/disk/by-label/home /mnt/home
 ```
 
 **2. Install from the flake**:

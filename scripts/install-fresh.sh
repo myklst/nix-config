@@ -4,8 +4,8 @@
 #
 # Partition layout (wipes the whole disk, irreversible):
 #   p1  1GB     ESP (FAT32) -> /boot   label: ESP
-#   p2  350GB   XFS         -> /home   label: nixos-home
-#   p3  rest    XFS         -> /      label: nixos-root
+#   p2  350GB   XFS         -> /home   label: home
+#   p3  rest    XFS         -> /      label: root
 # Partitions are located by label, matching the fileSystems in
 # modules/local/nixos/ one to one — if you change a label here, change it
 # there too, or the first boot lands in an emergency shell.
@@ -74,8 +74,8 @@ wipefs -a "${PART}1" "${PART}2" "${PART}3"
 
 # ── Format + label (labels must match modules/local/nixos/) ────
 mkfs.fat  -F 32 -n ESP         "${PART}1"
-mkfs.xfs  -f    -L nixos-home  "${PART}2"
-mkfs.xfs  -f    -L nixos-root  "${PART}3"
+mkfs.xfs  -f    -L home  "${PART}2"
+mkfs.xfs  -f    -L root  "${PART}3"
 
 # ── Mount + install ────────────────────────────────────────────
 # Give udev a moment to create the /dev/disk/by-label symlinks; right after
@@ -83,10 +83,10 @@ mkfs.xfs  -f    -L nixos-root  "${PART}3"
 # "special device ... does not exist".
 udevadm settle
 
-mount /dev/disk/by-label/nixos-root /mnt
+mount /dev/disk/by-label/root /mnt
 mkdir -p /mnt/boot /mnt/home
 mount /dev/disk/by-label/ESP        /mnt/boot
-mount /dev/disk/by-label/nixos-home /mnt/home
+mount /dev/disk/by-label/home /mnt/home
 
 # Flakes are usually enabled in the ISO environment; this covers the case
 # they're not (after install, the system config enables them itself).
