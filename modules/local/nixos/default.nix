@@ -158,6 +158,16 @@ in
             pulse.enable = true;
           };
 
+          # Bluetooth: bluez, exposing the D-Bus API that the Settings
+          # Bluetooth panel talks to. Without this the toggle in Settings
+          # does nothing at all (bluetooth.service doesn't even exist).
+          # Headset audio (A2DP/HFP) rides on pipewire's bluez5 support,
+          # which is enabled by default when bluez is present.
+          hardware.bluetooth = {
+            enable = true;
+            powerOnBoot = true;
+          };
+
           # Login screen: Noctalia Greeter, matching the desktop's look.
           # Ships with nixpkgs 26.11; the module wires greetd (it runs on top
           # of it), polkit and accounts-daemon itself, and lists sessions
