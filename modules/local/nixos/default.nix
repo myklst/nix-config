@@ -37,6 +37,14 @@ in
           boot.loader.systemd-boot.enable = true;
           boot.loader.efi.canTouchEfiVariables = true;
 
+          # Latest kernel, not the channel's LTS (6.18): this is a ThinkPad
+          # T14s Gen 7 (Krackan Point) — its onboard audio is an ACP 7.x DSP
+          # with SoundWire codecs, and 6.18's snd_pci_ps scans for the
+          # SoundWire managers at the wrong ACPI address, finds nothing and
+          # silently creates no card (only the Radeon HDMI audio shows up,
+          # sinks list a lone Dummy Output). 7.x kernels know this platform.
+          boot.kernelPackages = pkgs.linuxPackages_latest;
+
           # Partition layout (three partitions; labels are applied during
           # install by scripts/install-fresh.sh or the commands in the
           # README):
