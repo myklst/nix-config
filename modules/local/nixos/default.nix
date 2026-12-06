@@ -108,7 +108,10 @@ in
 
           users.users.nixos = {
             isNormalUser = true;
-            extraGroups = [ "wheel" ];
+            # networkmanager: manage NetworkManager connections (import VPN
+            # profiles, edit system connections) without polkit password
+            # prompts. wheel alone would still ask.
+            extraGroups = [ "wheel" "networkmanager" ];
             shell = pkgs.zsh;
             # The password is not in the config: it was set once during
             # install/nixos-install, and switch never touches it. This seeds
