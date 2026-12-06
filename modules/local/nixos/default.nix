@@ -45,13 +45,15 @@ in
           # sinks list a lone Dummy Output). 7.x kernels know this platform.
           boot.kernelPackages = pkgs.linuxPackages_latest;
 
-          # Partition layout (three partitions; labels are applied during
+          # Partition layout (four partitions; labels are applied during
           # install by scripts/install-fresh.sh or the commands in the
           # README):
           #   p1  1GB    ESP (FAT32), mounted at /boot; systemd-boot's
           #               kernels live here too;
           #   p2  350GB  XFS, mounted at /home;
-          #   p3  rest   XFS, mounted at /.
+          #   p3  40GB   swap — hibernation target (RAM is 30GB); also the
+          #               general memory backstop;
+          #   p4  rest   XFS, mounted at /.
           # Located by label (not UUID: one reinstall regenerates UUIDs;
           # re-applying a label once keeps them matching forever). The ESP
           # label is at most 11 characters (a FAT limitation), hence "ESP".
@@ -69,8 +71,13 @@ in
             fsType = "vfat";
             neededForBoot = true;
           };
-          # For swap: run `mkswap -L swap ...` during install, then add here
-          # swapDevices = [ { device = "/dev/disk/by-label/swap"; } ];
+
+          # Swap, and the hibernation target: resumeDevice makes the kernel
+          # write the memory image here on `systemctl hibernate` and restore
+          # it at boot. Plain suspend-to-RAM is broken on this platform
+          # (s2idle wake failures) — use hibernate instead.
+          swapDevices = [ { device = "/dev/disk/by-label/swap"; } ];
+          boot.resumeDevice = "/dev/disk/by-label/swap";
 
           # Firmware for GPUs, wireless cards and the like. mesa comes in
           # through hardware.graphics below.

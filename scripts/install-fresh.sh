@@ -5,7 +5,8 @@
 # Partition layout (wipes the whole disk, irreversible):
 #   p1  1GB     ESP (FAT32) -> /boot   label: ESP
 #   p2  350GB   XFS         -> /home   label: home
-#   p3  rest    XFS         -> /      label: root
+#   p3  40GB    swap        -> swap    label: swap
+#   p4  rest    XFS         -> /      label: root
 # Partitions are located by label, matching the fileSystems in
 # modules/local/nixos/ one to one — if you change a label here, change it
 # there too, or the first boot lands in an emergency shell.
@@ -19,12 +20,15 @@
 #   FLAKE         Defaults to github:myklst/nix-config#nixos; override to
 #                 install from another fork or branch
 #   HOME_SIZE_MIB Defaults to 358400 (350GiB). For a decimal 350GB use 333950
+#   SWAP_SIZE_MIB Defaults to 40960 (40GiB): at least the RAM size — this
+#                 is the hibernation target
 #   YES=1         Skip the confirmation (for scripted installs)
 set -euo pipefail
 
 : "${DISK:?Set the target disk first, e.g.: DISK=/dev/nvme0n1 bash install-fresh.sh}"
 FLAKE="${FLAKE:-github:myklst/nix-config#nixos}"
 HOME_SIZE_MIB="${HOME_SIZE_MIB:-358400}"
+SWAP_SIZE_MIB="${SWAP_SIZE_MIB:-40960}"
 BOOT_SIZE_MIB=1024
 
 # ── Pre-flight checks ─────────────────────────────────────────
@@ -45,7 +49,7 @@ ping -c1 -W3 cache.nixos.org >/dev/null 2>&1 || {
 # ── Confirmation (type YES by hand)─────────────────────────────
 if [ "${YES:-0}" != 1 ]; then
   echo "About to wipe the whole disk $DISK and repartition:"
-  echo "  p1 ${BOOT_SIZE_MIB}MiB ESP(/boot)  p2 ${HOME_SIZE_MIB}MiB XFS(/home)  p3 rest XFS(/)"
+  echo "  p1 ${BOOT_SIZE_MIB}MiB ESP(/boot)  p2 ${HOME_SIZE_MIB}MiB XFS(/home)  p3 ${SWAP_SIZE_MIB}MiB swap  p4 rest XFS(/)"
   echo -n "Type YES to continue: "
   read -r ans
   [ "$ans" = "YES" ] || { echo "Cancelled"; exit 1; }
@@ -61,21 +65,24 @@ esac
 
 BOOT_END=$((1 + BOOT_SIZE_MIB))
 HOME_END=$((BOOT_END + HOME_SIZE_MIB))
+SWAP_END=$((HOME_END + SWAP_SIZE_MIB))
 
 parted -s "$DISK" -- mklabel gpt
 parted -s "$DISK" -- mkpart ESP fat32 1MiB "${BOOT_END}MiB"
 parted -s "$DISK" -- set 1 esp on
 parted -s "$DISK" -- mkpart primary xfs "${BOOT_END}MiB" "${HOME_END}MiB"
-parted -s "$DISK" -- mkpart primary xfs "${HOME_END}MiB" 100%
+parted -s "$DISK" -- mkpart primary linux-swap "${HOME_END}MiB" "${SWAP_END}MiB"
+parted -s "$DISK" -- mkpart primary xfs "${SWAP_END}MiB" 100%
 
 # Wipe stale filesystem signatures off the partitions, or mounts may pick up
 # the wrong thing
-wipefs -a "${PART}1" "${PART}2" "${PART}3"
+wipefs -a "${PART}1" "${PART}2" "${PART}3" "${PART}4"
 
 # ── Format + label (labels must match modules/local/nixos/) ────
 mkfs.fat  -F 32 -n ESP         "${PART}1"
 mkfs.xfs  -f    -L home  "${PART}2"
-mkfs.xfs  -f    -L root  "${PART}3"
+mkswap         -L swap  "${PART}3"
+mkfs.xfs  -f    -L root  "${PART}4"
 
 # ── Mount + install ────────────────────────────────────────────
 # Give udev a moment to create the /dev/disk/by-label symlinks; right after
