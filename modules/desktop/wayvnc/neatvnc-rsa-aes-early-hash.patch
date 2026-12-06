@@ -1,0 +1,68 @@
+diff --git a/include/stream/stream.h b/include/stream/stream.h
+index ddbab3a..c93ba84 100644
+--- a/include/stream/stream.h
++++ b/include/stream/stream.h
+@@ -124,4 +124,5 @@ int stream_upgrade_to_tls(struct stream* self, void* context);
+ int stream_upgrade_to_rsa_eas(struct stream* base,
+ 		enum crypto_cipher_type cipher_type,
+ 		const uint8_t* enc_key, const uint8_t* dec_key);
++int stream_rsa_aes_feed(struct stream* base, const void* data, size_t len);
+ #endif
+diff --git a/src/auth/rsa-aes.c b/src/auth/rsa-aes.c
+index dea2e7c..8ded430 100644
+--- a/src/auth/rsa-aes.c
++++ b/src/auth/rsa-aes.c
+@@ -173,6 +173,31 @@ static int on_rsa_aes_challenge(struct nvnc_client* client)
+ 	stream_upgrade_to_rsa_eas(client->net_stream, client->rsa.cipher_type,
+ 			server_session_key, client_session_key);
+ 
++	// The client may send its hash right after the challenge, without
++	// waiting for ours (RealVNC Viewer does). Then it is already sitting in
++	// msg_buffer, still encrypted. Hand it to the stream and read it back
++	// decrypted.
++	size_t consumed = sizeof(*msg) + length;
++	size_t pending = client->buffer_len - client->buffer_index - consumed;
++	if (pending > 0) {
++		uint8_t* rest = client->msg_buffer + client->buffer_index + consumed;
++		if (stream_rsa_aes_feed(client->net_stream, rest, pending) < 0) {
++			nvnc_log(NVNC_LOG_ERROR, "Too much data after RSA-AES challenge");
++			nvnc_client_close(client);
++			return -1;
++		}
++		client->buffer_len -= pending;
++
++		ssize_t n = stream_read(client->net_stream, rest,
++				MSG_BUFFER_SIZE - client->buffer_len);
++		if (n < 0) {
++			nvnc_log(NVNC_LOG_ERROR, "Failed to decrypt data after RSA-AES challenge");
++			nvnc_client_close(client);
++			return -1;
++		}
++		client->buffer_len += n;
++	}
++
+ 	size_t server_key_len = crypto_rsa_pub_key_length(server->rsa_pub);
+ 	uint8_t* server_modulus = malloc(server_key_len * 2);
+ 	uint8_t* server_exponent = server_modulus + server_key_len;
+diff --git a/src/stream/rsa-aes.c b/src/stream/rsa-aes.c
+index 89cd1a2..088962e 100644
+--- a/src/stream/rsa-aes.c
++++ b/src/stream/rsa-aes.c
+@@ -189,6 +189,17 @@ static struct stream_impl impl = {
+ 	.send = stream_rsa_aes_send,
+ };
+ 
++// Encrypted bytes that were read off the socket before the upgrade.
++int stream_rsa_aes_feed(struct stream* base, const void* data, size_t len)
++{
++	struct stream_rsa_aes* self = (struct stream_rsa_aes*)base;
++	if (len > RSA_AES_BUFFER_SIZE - self->read_index)
++		return -1;
++	memcpy(self->read_buffer + self->read_index, data, len);
++	self->read_index += len;
++	return 0;
++}
++
+ int stream_upgrade_to_rsa_eas(struct stream* base,
+ 		enum crypto_cipher_type cipher_type,
+ 		const uint8_t* enc_key, const uint8_t* dec_key)
