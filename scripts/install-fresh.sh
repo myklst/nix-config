@@ -4,7 +4,7 @@
 #
 # Partition layout (wipes the whole disk, irreversible):
 #   p1  1GB     ESP (FAT32) -> /boot   label: ESP
-#   p2  40GB    swap        -> swap    label: swap
+#   p2  45GB    swap        -> swap    label: swap
 #   p3  350GB   XFS         -> /home   label: home
 #   p4  rest    XFS         -> /      label: root
 # Partitions are located by label, matching the fileSystems in
@@ -20,15 +20,15 @@
 #   FLAKE         Defaults to github:myklst/nix-config#nixos; override to
 #                 install from another fork or branch
 #   HOME_SIZE_MIB Defaults to 358400 (350GiB). For a decimal 350GB use 333950
-#   SWAP_SIZE_MIB Defaults to 40960 (40GiB): at least the RAM size — this
-#                 is the hibernation target
+#   SWAP_SIZE_MIB Defaults to 46080 (45GiB): 1.5x the 30GB RAM — room
+#                 for the hibernation image even with swap partly in use
 #   YES=1         Skip the confirmation (for scripted installs)
 set -euo pipefail
 
 : "${DISK:?Set the target disk first, e.g.: DISK=/dev/nvme0n1 bash install-fresh.sh}"
 FLAKE="${FLAKE:-github:myklst/nix-config#nixos}"
 HOME_SIZE_MIB="${HOME_SIZE_MIB:-358400}"
-SWAP_SIZE_MIB="${SWAP_SIZE_MIB:-40960}"
+SWAP_SIZE_MIB="${SWAP_SIZE_MIB:-46080}"
 BOOT_SIZE_MIB=1024
 
 # ── Pre-flight checks ─────────────────────────────────────────

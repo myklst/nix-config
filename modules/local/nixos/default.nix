@@ -50,8 +50,9 @@ in
           # README):
           #   p1  1GB    ESP (FAT32), mounted at /boot; systemd-boot's
           #               kernels live here too;
-          #   p2  40GB   swap — hibernation target (RAM is 30GB); also the
-          #               general memory backstop;
+          #   p2  45GB   swap — hibernation target (1.5x the 30GB RAM,
+          #               headroom for the image even with swap partly in
+          #               use); also the general memory backstop;
           #   p3  350GB  XFS, mounted at /home;
           #   p4  rest   XFS, mounted at /.
           # Located by label (not UUID: one reinstall regenerates UUIDs;
