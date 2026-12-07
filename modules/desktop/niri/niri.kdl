@@ -528,6 +528,13 @@ binds {
     Mod+D hotkey-overlay-title="Run an Application: Noctalia Launcher" { spawn "noctalia" "msg" "panel-toggle" "launcher"; }
     Super+Alt+L hotkey-overlay-title="Lock the Screen: Noctalia" { spawn-sh "noctalia msg session lock"; }
 
+    // Screenshots: niri's built-in UI (region select, copy or save) with the
+    // dedicated key, plus the whole-screen variant on Shift. CLI/SSH use is
+    // covered by grim + slurp (../screenshots/). Flameshot does not work
+    // here — see the comment in ../../shared/flameshot/.
+    Print hotkey-overlay-title="Screenshot: Select" { screenshot; }
+    Shift+Print hotkey-overlay-title="Screenshot: Whole Screen" { screenshot-screen; }
+
     // The ones below are Noctalia's panels.
     Mod+S hotkey-overlay-title="Control Center: Noctalia" { spawn-sh "noctalia msg panel-toggle control-center"; }
     Mod+Shift+S hotkey-overlay-title="Noctalia Settings" { spawn-sh "noctalia msg settings-toggle"; }
