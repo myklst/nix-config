@@ -16,10 +16,8 @@
 # niri's UI saves into ~/Pictures/Screenshots (screenshot-path in niri.kdl)
 # but does not create the directory — on a fresh install every screenshot
 # silently fails. The .keep below makes home-manager create it.
-{ pkgs, ... }:
-
 {
-  homeModules.desktop = {
+  homeModules.desktop = { pkgs, ... }: {
     home.packages = [ pkgs.grim pkgs.slurp ];
     home.file."Pictures/Screenshots/.keep".text = "";
   };
