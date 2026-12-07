@@ -536,9 +536,12 @@ binds {
     Shift+Print hotkey-overlay-title="Screenshot: Whole Screen" { screenshot-screen; }
     Alt+Print hotkey-overlay-title="Screenshot: Current Window" { screenshot-window; }
     // Region capture + satty for annotation (arrows, text, redaction);
-    // save or copy straight from the editor (../screenshots/).
-    Mod+Print hotkey-overlay-title="Screenshot: Annotate" { spawn-sh "grim -g \"$(slurp)\" | satty -f -"; }
-
+    // save or copy straight from the editor (../screenshots/). Through a
+    // temp file, not a pipe: satty 0.22 gives up on stdin if the writer
+    // isn't instant — grim needs ~100ms to capture, and "Unrecognized
+    // image file format" was the result. All $ expansion happens in the
+    // shell; KDL only needs the \" escapes.
+    Mod+Print hotkey-overlay-title="Screenshot: Annotate" { spawn-sh "f=$(mktemp /tmp/annotate-XXXXXX.png); grim -g \"$(slurp)\" \"$f\" && satty -f \"$f\"; rm -f \"$f\""; }
     // The ones below are Noctalia's panels.
     Mod+S hotkey-overlay-title="Control Center: Noctalia" { spawn-sh "noctalia msg panel-toggle control-center"; }
     Mod+Shift+S hotkey-overlay-title="Noctalia Settings" { spawn-sh "noctalia msg settings-toggle"; }
