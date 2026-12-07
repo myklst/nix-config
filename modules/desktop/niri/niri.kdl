@@ -534,6 +534,9 @@ binds {
     // here — see the comment in ../../shared/flameshot/.
     Print hotkey-overlay-title="Screenshot: Select" { screenshot; }
     Shift+Print hotkey-overlay-title="Screenshot: Whole Screen" { screenshot-screen; }
+    // Region capture + satty for annotation (arrows, text, redaction);
+    // save or copy straight from the editor (../screenshots/).
+    Mod+Print hotkey-overlay-title="Screenshot: Annotate" { spawn-sh "grim -g \"$(slurp)\" | satty -f -"; }
 
     // The ones below are Noctalia's panels.
     Mod+S hotkey-overlay-title="Control Center: Noctalia" { spawn-sh "noctalia msg panel-toggle control-center"; }

@@ -1,10 +1,17 @@
-# Screenshots on the command line: grim (capture) + slurp (pick a region).
+# Screenshots: grim (capture) + slurp (pick a region) + satty (annotate).
 # These use the wlroots screencopy protocol, which niri implements directly —
 # no xdg-desktop-portal involved, works over SSH and in scripts:
 #
-#   grim                        # whole screen, to file
-#   grim -g "$(slurp)" out.png  # pick a region interactively
-#   grim - | wl-copy            # whole screen to clipboard
+#   grim                          # whole screen, to file
+#   grim -g "$(slurp)" out.png    # pick a region interactively
+#   grim - | wl-copy              # whole screen to clipboard
+#
+# The annotated flow is on a keybind (Mod+Print, see ../niri/niri.kdl):
+#
+#   grim -g "$(slurp)" | satty -f -
+#
+# satty: boxes, arrows, text, pixelate/blur for redaction; save or copy on
+# exit. The copy button uses wl-copy (../wl-clipboard/).
 #
 # Why not Flameshot (../../shared/flameshot/): on Wayland it depends on the
 # portal, and the portal depends on niri's org.gnome.Shell.Screenshot D-Bus
@@ -18,7 +25,7 @@
 # silently fails. The .keep below makes home-manager create it.
 {
   homeModules.desktop = { pkgs, ... }: {
-    home.packages = [ pkgs.grim pkgs.slurp ];
+    home.packages = [ pkgs.grim pkgs.slurp pkgs.satty ];
     home.file."Pictures/Screenshots/.keep".text = "";
   };
 }
