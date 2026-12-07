@@ -190,7 +190,7 @@ in
           # suspend-to-RAM is off the table, see above). When plugged in or
           # docked to an external monitor, closing the lid just turns the
           # built-in panel off and keeps the session running.
-          services.logind.settings = {
+          services.logind.settings.Login = {
             HandleLidSwitch = "hibernate";
             HandleLidSwitchExternalPower = "ignore";
             HandleLidSwitchDocked = "ignore";
