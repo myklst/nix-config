@@ -166,6 +166,11 @@ in
             pulse.enable = true;
           };
 
+          # UPower: battery data over D-Bus. Noctalia's battery widget reads
+          # it and hides itself entirely when the service is missing — on a
+          # fresh install the bar showed no battery at all until this.
+          services.upower.enable = true;
+
           # Bluetooth: bluez, exposing the D-Bus API that the Settings
           # Bluetooth panel talks to. Without this the toggle in Settings
           # does nothing at all (bluetooth.service doesn't even exist).
