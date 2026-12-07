@@ -534,6 +534,7 @@ binds {
     // here — see the comment in ../../shared/flameshot/.
     Print hotkey-overlay-title="Screenshot: Select" { screenshot; }
     Shift+Print hotkey-overlay-title="Screenshot: Whole Screen" { screenshot-screen; }
+    Alt+Print hotkey-overlay-title="Screenshot: Current Window" { screenshot-window; }
     // Region capture + satty for annotation (arrows, text, redaction);
     // save or copy straight from the editor (../screenshots/).
     Mod+Print hotkey-overlay-title="Screenshot: Annotate" { spawn-sh "grim -g \"$(slurp)\" | satty -f -"; }
@@ -786,14 +787,6 @@ binds {
     // since it will switch twice upon pressing the hotkey (once by xkb, once by niri).
     // Mod+Space       { switch-layout "next"; }
     // Mod+Shift+Space { switch-layout "prev"; }
-
-    // Screenshots go through Flameshot by default (see
-    // ../../shared/flameshot/); after selecting a region you can annotate
-    // right on the image. The Ctrl/Alt ones below are still niri's built-in
-    // full-screen and current-window screenshots.
-    Print hotkey-overlay-title="Take a Screenshot: Flameshot" { spawn "flameshot" "gui"; }
-    Ctrl+Print { screenshot-screen; }
-    Alt+Print { screenshot-window; }
 
     // Applications such as remote-desktop clients and software KVM switches may
     // request that niri stops processing the keyboard shortcuts defined here
