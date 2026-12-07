@@ -169,7 +169,32 @@ in
           # UPower: battery data over D-Bus. Noctalia's battery widget reads
           # it and hides itself entirely when the service is missing — on a
           # fresh install the bar showed no battery at all until this.
-          services.upower.enable = true;
+          # Policy is percentage-based with hibernate as the last-resort
+          # action: UPower's default critical action is HybridSleep, which
+          # suspends — broken on this platform (s2idle wake failures).
+          services.upower = {
+            enable = true;
+            usePercentageForPolicy = true;
+            percentageLow = 20;
+            percentageCritical = 10;
+            percentageAction = 5;
+            criticalPowerAction = "Hibernate";
+          };
+
+          # Power profiles (power-saver / balanced / performance, amd-pstate
+          # EPP underneath): what Noctalia's power-profile widget and the
+          # control center toggle talk to.
+          services.power-profiles-daemon.enable = true;
+
+          # Lid switch: hibernate when on battery (carrying the machine —
+          # suspend-to-RAM is off the table, see above). When plugged in or
+          # docked to an external monitor, closing the lid just turns the
+          # built-in panel off and keeps the session running.
+          services.logind.settings = {
+            HandleLidSwitch = "hibernate";
+            HandleLidSwitchExternalPower = "ignore";
+            HandleLidSwitchDocked = "ignore";
+          };
 
           # Bluetooth: bluez, exposing the D-Bus API that the Settings
           # Bluetooth panel talks to. Without this the toggle in Settings
