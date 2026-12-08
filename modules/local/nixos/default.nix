@@ -166,6 +166,13 @@ in
             pulse.enable = true;
           };
 
+          # Removable storage: udisks2 mounts USB sticks, SD cards and the
+          # like on demand when clicked in Nautilus (niri manages windows and
+          # input only — USB device handling is this system service's job).
+          # usbutils adds lsusb for troubleshooting.
+          services.udisks2.enable = true;
+          environment.systemPackages = [ pkgs.usbutils ];
+
           # UPower: battery data over D-Bus. Noctalia's battery widget reads
           # it and hides itself entirely when the service is missing — on a
           # fresh install the bar showed no battery at all until this.
