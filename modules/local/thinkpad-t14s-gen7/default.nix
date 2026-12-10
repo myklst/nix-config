@@ -150,7 +150,7 @@ in
           # git is the one tool in the system layer: everything else lives in
           # the user layer, and git is kept here for conveniently cloning and
           # patching things directly on the machine.
-          environment.systemPackages = [ pkgs.git ];
+          environment.systemPackages = [ pkgs.git pkgs.usbutils ];
 
           # Registers the niri session (greetd can start it; polkit, portals
           # and other system-side wiring). The user's niri config
@@ -171,7 +171,6 @@ in
           # input only — USB device handling is this system service's job).
           # usbutils adds lsusb for troubleshooting.
           services.udisks2.enable = true;
-          environment.systemPackages = [ pkgs.usbutils ];
 
           # UPower: battery data over D-Bus. Noctalia's battery widget reads
           # it and hides itself entirely when the service is missing — on a
