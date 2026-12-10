@@ -36,7 +36,7 @@ below shows how); the shared config doesn't touch them.
 
 ## Bootstrap a brand-new NixOS machine
 
-`modules/local/nixos/` is a complete NixOS system config, meant to be applied
+`modules/local/thinkpad-t14s-gen7/` is a complete NixOS system config, meant to be applied
 straight from GitHub.
 
 **1. Partition with the labels the flake expects** (labels, not UUIDs:
@@ -79,7 +79,7 @@ mount /dev/disk/by-label/home /mnt/home
 **2. Install from the flake**:
 
 ```bash
-nixos-install --flake 'github:myklst/nix-config#nixos'
+nixos-install --flake 'github:myklst/nix-config#thinkpad-t14s-gen7'
 ```
 
 ### Renaming the labels on an already-installed machine
@@ -106,7 +106,7 @@ above (it wipes the disk); relabeling a different partition scheme to match
 (`xfs_admin -L`, `fatlabel`) is possible but fiddly. Then:
 
 ```bash
-sudo nixos-rebuild switch --flake 'github:myklst/nix-config#nixos'
+sudo nixos-rebuild switch --flake 'github:myklst/nix-config#thinkpad-t14s-gen7'
 ```
 
 After that, updating the machine is `hms` (an alias defined in the config),
@@ -122,7 +122,7 @@ module.
   helps after the first successful apply. For that one time:
 
   ```bash
-  NIX_CONFIG='experimental-features = nix-command flakes' sudo -E nixos-rebuild switch --flake 'github:myklst/nix-config#nixos'
+  NIX_CONFIG='experimental-features = nix-command flakes' sudo -E nixos-rebuild switch --flake 'github:myklst/nix-config#thinkpad-t14s-gen7'
   ```
 
 - `nixos-install` only prompts for a **root** password; the `nixos` user gets

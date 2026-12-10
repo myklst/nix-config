@@ -3,13 +3,13 @@
   # homeModules.default, imported by colleagues in their own flakes, see
   # README.md); two, this repo's own VM config (homeConfigurations.kvm-ubuntu);
   # three, the complete system config for the real NixOS machine
-  # (nixosConfigurations.nixos, pulled straight from GitHub, see README.md).
+  # (nixosConfigurations.thinkpad-t14s-gen7, pulled straight from GitHub, see README.md).
   description = "Shared home-manager config for the team, plus configs for one Ubuntu VM and one real NixOS machine";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-25.05";
 
-    # The channel the real NixOS machine's system (modules/local/nixos/) is
+    # The channel the real NixOS machine's system (modules/local/thinkpad-t14s-gen7/) is
     # built from. Don't reuse the nixos-25.05 pin above: that one pairs with
     # home-manager, and building the system from it would downgrade a fresh
     # install. Update this line at every major release.

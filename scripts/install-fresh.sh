@@ -8,7 +8,7 @@
 #   p3  350GB   XFS         -> /home   label: home
 #   p4  rest    XFS         -> /      label: root
 # Partitions are located by label, matching the fileSystems in
-# modules/local/nixos/ one to one — if you change a label here, change it
+# modules/local/thinkpad-t14s-gen7/ one to one — if you change a label here, change it
 # there too, or the first boot lands in an emergency shell.
 #
 # Usage (in the ISO environment, network up):
@@ -17,7 +17,7 @@
 #
 # Tunables (environment variables):
 #   DISK          Required. Target disk, e.g. /dev/nvme0n1 or /dev/sda
-#   FLAKE         Defaults to github:myklst/nix-config#nixos; override to
+#   FLAKE         Defaults to github:myklst/nix-config#thinkpad-t14s-gen7; override to
 #                 install from another fork or branch
 #   HOME_SIZE_MIB Defaults to 358400 (350GiB). For a decimal 350GB use 333950
 #   SWAP_SIZE_MIB Defaults to 46080 (45GiB): 1.5x the 30GB RAM — room
@@ -26,7 +26,7 @@
 set -euo pipefail
 
 : "${DISK:?Set the target disk first, e.g.: DISK=/dev/nvme0n1 bash install-fresh.sh}"
-FLAKE="${FLAKE:-github:myklst/nix-config#nixos}"
+FLAKE="${FLAKE:-github:myklst/nix-config#thinkpad-t14s-gen7}"
 HOME_SIZE_MIB="${HOME_SIZE_MIB:-358400}"
 SWAP_SIZE_MIB="${SWAP_SIZE_MIB:-46080}"
 BOOT_SIZE_MIB=1024
@@ -78,7 +78,7 @@ parted -s "$DISK" -- mkpart primary xfs "${HOME_END}MiB" 100%
 # the wrong thing
 wipefs -a "${PART}1" "${PART}2" "${PART}3" "${PART}4"
 
-# ── Format + label (labels must match modules/local/nixos/) ────
+# ── Format + label (labels must match modules/local/thinkpad-t14s-gen7/) ────
 mkfs.fat  -F 32 -n ESP         "${PART}1"
 mkswap         -L swap  "${PART}2"
 mkfs.xfs  -f    -L home  "${PART}3"

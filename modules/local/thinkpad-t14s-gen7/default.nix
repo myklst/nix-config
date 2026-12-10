@@ -4,8 +4,8 @@
 # install or reinstall is one command (see the "Bootstrap" section in the
 # repo README):
 #
-#   nixos-install  --flake 'github:myklst/nix-config#nixos'   # fresh install (partition labels first, see below)
-#   nixos-rebuild switch --flake 'github:myklst/nix-config#nixos'   # config changes on an installed machine
+#   nixos-install  --flake 'github:myklst/nix-config#thinkpad-t14s-gen7'   # fresh install (partition labels first, see below)
+#   nixos-rebuild switch --flake 'github:myklst/nix-config#thinkpad-t14s-gen7'   # config changes on an installed machine
 #
 # The repo address lives in githubRepo below (and in the README); if the
 # repository ever moves, change both.
@@ -27,7 +27,7 @@ let
   githubRepo = "github:myklst/nix-config";
 in
 {
-  flake.nixosConfigurations.nixos =
+  flake.nixosConfigurations.thinkpad-t14s-gen7 =
     inputs.nixpkgs-nixos.lib.nixosSystem {
       modules = [
         # ↓↓↓ Hardware: UEFI boot + filesystem mounts ↓↓↓
@@ -88,7 +88,7 @@ in
 
         # ↓↓↓ System layer: minimal usable ↓↓↓
         ({ pkgs, ... }: {
-          networking.hostName = "nixos";
+          networking.hostName = "thinkpad-t14s-gen7";
           time.timeZone = "Asia/Shanghai";
           i18n.defaultLocale = "en_US.UTF-8";
 
@@ -290,7 +290,7 @@ in
             # commit. With no local copy on the machine, it always pulls the
             # latest from GitHub.
             programs.zsh.shellAliases.hms =
-              "sudo nixos-rebuild switch --refresh --flake '${githubRepo}#nixos'";
+              "sudo nixos-rebuild switch --refresh --flake '${githubRepo}#thinkpad-t14s-gen7'";
           };
         }
       ];
