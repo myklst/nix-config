@@ -1,5 +1,5 @@
-# The complete system config for the real NixOS machine (formerly at
-# 192.168.145.3). From this config on, the machine has no /etc/nixos of its
+# The complete system config for the real NixOS machine.
+# From this config on, the machine has no /etc/nixos of its
 # own: the system is built from this repository on GitHub, and a fresh
 # install or reinstall is one command (see the "Bootstrap" section in the
 # repo README):
@@ -204,6 +204,7 @@ in
             imports = [
               config.homeModules.base       # the team's shared part
               config.homeModules.desktop    # the niri desktop set
+              inputs.rex.homeManagerModules.default  # Rex personal server
             ];
 
             home.username = "nixos";
@@ -230,6 +231,19 @@ in
             # placeholders for now — remember to replace with your own.
             programs.git.userName = "nixos";
             programs.git.userEmail = "nixos@example.com";
+
+            # Rex personal server: machine-local, one account. Built with
+            # Nix's own package (no system service), so programs.ssh must
+            # be on for the ssh fallback to be written to ~/.ssh/config.
+            programs.rex.enable = true;
+            services.rex.enable = true;
+            programs.ssh.enable = true;
+            # Preserve the hand-written host entry in the home-manager-owned
+            # ~/.ssh/config file.
+            programs.ssh.matchBlocks."lek-ws.sige.la" = {
+              hostName = "lek-ws.sige.la";
+              user = "ubuntu";
+            };
 
             # The entry point for future config changes: after pushing to
             # GitHub, one command on the machine applies them. --refresh

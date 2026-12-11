@@ -36,6 +36,11 @@
       url = "github:nix-community/home-manager/release-25.05";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    # Rex server (personal mode): https://pkgs.superlogical.com/rex/nix/stable.tar.gz
+    rex = {
+      url = "https://pkgs.superlogical.com/rex/nix/stable.tar.gz";
+    };
   };
 
   outputs = inputs:
