@@ -241,7 +241,7 @@ in
             # Preserve the hand-written host entry in the home-manager-owned
             # ~/.ssh/config file.
             programs.ssh.matchBlocks."lek-ws.sige.la" = {
-              hostName = "lek-ws.sige.la";
+              hostname = "lek-ws.sige.la";
               user = "ubuntu";
             };
 
