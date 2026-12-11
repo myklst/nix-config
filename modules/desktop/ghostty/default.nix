@@ -46,6 +46,11 @@
           font-family = "Maple Mono NF CN";
           font-size = 12;
           theme = "Catppuccin Mocha";
+          # Ghostty forwards xterm-ghostty to SSH sessions; the zsh prompt
+          # (p10k) on remote machines miscalculates line width under that
+          # terminfo and renders duplicated characters. vt100 is known to the
+          # remote side at every SSH host we use.
+          env = "TERM=vt100";
         };
       };
     };
