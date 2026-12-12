@@ -7,9 +7,9 @@
 # Latin itself, so one font serves both Chinese and English, no ordering
 # needed.
 #
-# Monospace default is Noto Sans Mono CJK SC (not Source Han SC, which is
-# proportional), which ships in the same package as the body fonts. That
-# keeps terminals and editors consistent with the rest of the system.
+# Monospace default is Noto Sans Mono, which ships in the same package as
+# the body fonts. That keeps terminals and editors consistent with the rest
+# of the system.
 {
   homeModules.desktop = { pkgs, ... }: {
     home.packages = [ pkgs.noto-fonts-cjk-sans pkgs.noto-fonts-cjk-serif ];
@@ -22,7 +22,7 @@
     fonts.fontconfig.defaultFonts = {
       sansSerif = [ "Noto Sans CJK SC" ];
       serif     = [ "Noto Serif CJK SC" ];
-      monospace = [ "Noto Sans Mono CJK SC" ];
+      monospace = [ "Noto Sans Mono" ];
     };
   };
 }
