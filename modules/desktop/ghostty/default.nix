@@ -39,11 +39,11 @@
     {
       programs.ghostty = {
         package = ghostty-gl;
-        # Font: see ../fonts/maple-mono/; bump 12 if it feels small.
+        # Font: see ../fonts/noto-cjk/; bump 12 if it feels small.
         # Color theme matches Noctalia's pick (builtin in
         # ../noctalia/default.nix); when changing one, change both.
         settings = {
-          font-family = "Maple Mono NF CN";
+          font-family = "Noto Sans Mono CJK SC";
           font-size = 12;
           theme = "Catppuccin Mocha";
           # Ghostty forwards xterm-ghostty to SSH sessions; the zsh prompt
