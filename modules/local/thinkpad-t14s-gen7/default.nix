@@ -200,6 +200,11 @@ in
         {
           home-manager.useGlobalPkgs = true;
           home-manager.useUserPackages = true;
+          # home-manager manages ~/.ssh/config now (matchBlocks), which
+          # conflicts with the hand-written file. Let home-manager back it
+          # up automatically instead of refusing to link it.
+          home-manager.backupFileExtension = "bak";
+
           home-manager.users.nixos = { ... }: {
             imports = [
               config.homeModules.base       # the team's shared part
