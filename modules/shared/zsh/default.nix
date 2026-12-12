@@ -14,6 +14,7 @@
       # (this VM's hms is in ../../local/kvm-ubuntu/default.nix).
       shellAliases = {
         ll = "ls -alh";
+        vim = "nvim";
       };
     };
 
