@@ -96,7 +96,12 @@ in
             settings.PasswordAuthentication = false;
             # The iOS Rex app speaks only hmac-sha2-256 (not the etm variants),
             # so offer that alongside the ETM MACs it disagrees with.
-            settings.Macs = "hmac-sha2-256 hmac-sha2-512-etm@openssh.com hmac-sha2-256-etm@openssh.com umac-128-etm@openssh.com";
+            settings.Macs = [
+              "hmac-sha2-256"
+              "hmac-sha2-512-etm@openssh.com"
+              "hmac-sha2-256-etm@openssh.com"
+              "umac-128-etm@openssh.com"
+            ];
           };
 
           # git is the one tool in the system layer: everything else lives in
