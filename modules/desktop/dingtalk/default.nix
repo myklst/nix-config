@@ -71,7 +71,7 @@ MEOF
         gtk3 glib gdk-pixbuf pango cairo atk
         gnutls libuuid nss nspr cups libxcomposite
         libxdamage libxfixes libxrender libxi libxrandr libxkbcommon libxcb libdrm expat dbus alsa-lib wayland graphite2 harfbuzz libglvnd mesa libpulseaudio libopus
-        fontconfig freetype libxkbcommon-x11 libxcb-icccm libxcb-image libxcb-shm libxcb-keysyms libxcb-randr libxcb-render-util libxcb-render libxcb-shape libxcb-sync libxcb-xfixes libX11-xcb libxcb-xkb libxcb-xinput zlib libXft
+        fontconfig freetype libxkbcommon libxcb libxcb-image libxcb-keysyms libxcb-render-util zlib libXft libxcb-wm
       ];
       app = pkgs.symlinkJoin {
         name = "dingtalk";
