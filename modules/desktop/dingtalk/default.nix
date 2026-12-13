@@ -23,7 +23,7 @@
       qtLibs = with pkgs; [
         libsm libice libx11 libxext
         gtk3 glib gdk-pixbuf pango cairo atk
-        gnutls libuuid stdenv.cc.libstdc++
+        gnutls libuuid
       ];
       app = pkgs.symlinkJoin {
         name = "dingtalk";
@@ -43,7 +43,7 @@
             # The .deb's binary is glibc-generic; NixOS only has the stub
             # loader, so point the real glibc loader at it explicitly.
             exec ${glibc}/lib/ld-linux-x86-64.so.2 \
-              --library-path ${pkgs.lib.makeLibraryPath qtLibs}:${unpacked}/${appDir} \
+              --library-path ${pkgs.lib.makeLibraryPath qtLibs}:${unpacked}/${appDir}:/run/current-system/sw/lib \
               ${unpacked}/${appDir}/com.alibabainc.dingtalk "$@"
           SH
           chmod +x $out/bin/dingtalk
