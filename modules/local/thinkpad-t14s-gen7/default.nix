@@ -135,46 +135,6 @@ in
           # Qt xcb apps can find via $DISPLAY.
           programs.xwayland.enable = true;
 
-          # Microsoft Office runs through Wine, managed by Bottles (the
-          # Wine prefix manager GUI). Deliberately the Flatpak build, not
-          # nixpkgs' bottles or a bare wineWowPackages: Bottles downloads
-          # its Wine runners at runtime as prebuilt ELFs (with 32-bit
-          # loaders for many installers), which on NixOS would need the
-          # FHS/nix-ld treatment — the Flatpak sandbox simply brings its
-          # own complete FHS runtime, multilib included, and it is the only
-          # distribution Bottles' upstream supports. Xwayland above covers
-          # Wine's X11 output.
-          services.flatpak.enable = true;
-
-          # The stock flatpak module (26.11) only wires the system side — no
-          # declarative packages option (that is the third-party nix-flatpak
-          # flake's job, not worth a new input for one app). This oneshot
-          # service installs Bottles from flathub instead: on first boot (or
-          # whenever it is missing) it adds the flathub remote and installs;
-          # once installed the ConditionPathExists guard turns it into a
-          # no-op, so later boots never touch the network. The on-failure
-          # restart covers flathub being unreachable on first boot (it can
-          # be flaky from CN networks).
-          # Then in Bottles: create a bottle ("Application" environment),
-          # and run the Office installer's setup.exe inside it.
-          systemd.services.flatpak-install-bottles = {
-            description = "Install Bottles from flathub";
-            wantedBy = [ "multi-user.target" ];
-            after = [ "network-online.target" ];
-            wants = [ "network-online.target" ];
-            unitConfig.ConditionPathExists = "!/var/lib/flatpak/app/com.usebottles.bottles";
-            serviceConfig = {
-              Type = "oneshot";
-              Restart = "on-failure";
-              RestartSec = 30;
-            };
-            path = [ pkgs.flatpak ];
-            script = ''
-              flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
-              flatpak install --noninteractive flathub com.usebottles.bottles
-            '';
-          };
-
           # Sound: pipewire, pulse-compatible.
           security.rtkit.enable = true;
           services.pipewire = {
