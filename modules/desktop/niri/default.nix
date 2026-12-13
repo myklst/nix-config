@@ -13,7 +13,7 @@
       unstable = inputs.nixpkgs-unstable.legacyPackages.${pkgs.stdenv.hostPlatform.system};
     in
     {
-      home.packages = [ unstable.niri ];
+      home.packages = [ unstable.niri unstable.xwayland-satellite ];
 
       # niri's config. After this file changes, niri hot-reloads it; no
       # desktop restart needed. Noctalia is started by spawn-at-startup in
