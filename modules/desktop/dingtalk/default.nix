@@ -15,6 +15,7 @@
         sha256 = "b63b8b47d1336d83d30095e2ddd9fde5108bd9c603513a84745601ca832aaf9d";
       };
       appDir = "opt/apps/com.alibabainc.dingtalk/files/9.0.0-Release.261201001";
+      glibc = pkgs.stdenv.cc.binStdenv.glibc;
       unpacked = pkgs.runCommand "dingtalk-unpack" { nativeBuildInputs = [ pkgs.dpkg ]; } ''
         mkdir -p $out
         dpkg-deb -x ${deb} $out
@@ -34,7 +35,12 @@
             # unpacked dir so they resolve relative to the binary.
             export QT_PLUGIN_PATH=${unpacked}/${appDir}
             cd ${unpacked}/${appDir}
-            LD_PRELOAD="./plugins/dtwebview/libcef.so" ./com.alibabainc.dingtalk "$@"
+            export LD_PRELOAD="${unpacked}/${appDir}/plugins/dtwebview/libcef.so"
+            # The .deb's binary is glibc-generic; NixOS only has the stub
+            # loader, so point the real glibc loader at it explicitly.
+            exec ${glibc}/lib/ld-linux-x86-64.so.2 \
+              --library-path ${unpacked}/${appDir} \
+              ${unpacked}/${appDir}/com.alibabainc.dingtalk "$@"
           SH
           chmod +x $out/bin/dingtalk
         '';
