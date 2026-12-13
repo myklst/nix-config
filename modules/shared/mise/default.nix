@@ -89,7 +89,11 @@
       # headers (openssl, zlib, ...) that aren't in the standard paths, and
       # node's configure script wants a python binary. Setting this
       # explicitly also silences mise's deprecation warning.
-      settings.all_compile = false;
+      #
+      # This goes into globalConfig ([settings] in config.toml), NOT the
+      # module's settings option: that writes ~/.config/mise/settings.toml,
+      # a file mise (2026.x) no longer reads - it was silently ignored there.
+      globalConfig.settings.all_compile = false;
     };
 
     # A C toolchain for the tools that fall back to compiling from source
