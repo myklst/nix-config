@@ -25,6 +25,7 @@
         meta.mainProgram = "dingtalk";
         nativeBuildInputs = [ pkgs.makeWrapper ];
         postBuild = ''
+          mkdir -p $out/bin
           cat > $out/bin/dingtalk <<'SH'
             #!${pkgs.stdenv.shell}
             set -eu
