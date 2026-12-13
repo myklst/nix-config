@@ -16,18 +16,55 @@
       };
       appDir = "opt/apps/com.alibabainc.dingtalk/files/9.0.0-Release.261201001";
       glibc = pkgs.glibc;
-      unpacked = pkgs.runCommand "dingtalk-unpack" { nativeBuildInputs = [ pkgs.dpkg pkgs.patchelf ]; } ''
+      unpacked = pkgs.runCommand "dingtalk-unpack" {
+        nativeBuildInputs = [ pkgs.dpkg pkgs.patchelf pkgs.libxcrypt pkgs.stdenv.cc.binStdenv pkgs.glibc ];
+      } ''
         mkdir -p $out
         dpkg-deb -x ${deb} $out
         # Point the binary at the NixOS glibc loader so it can run here.
-        # Other .debs shipped to generic Linux systems don't have this
-        # interpreter (a system one is assumed), so they crash on NixOS.
         patchelf --set-interpreter ${glibc}/lib/ld-linux-x86-64.so.2 \
           $out/${appDir}/com.alibabainc.dingtalk
         # The .deb was built against system glibc's libcrypt.so.1, which
-        # Nix does not ship; alias it to libxcrypt's libcrypt.so.2.
-        ln -s ${pkgs.libxcrypt}/lib/libcrypt.so.2 \
-          $out/${appDir}/libcrypt.so.1
+        # Nix does not ship.  Build a tiny compat shim in the unpacked
+        # dir that re-exports the needed GLIBC_2.2.5 symbols from
+        # libcrypt.so.2.
+        cp ${pkgs.libxcrypt}/lib/libcrypt.so.2.0.0 $out/${appDir}/libcrypt.so.2.0.0
+        cat > shim.c <<'CEOF'
+// Generated shim: forwards glibc-compatible GLIBC_2.2.5 symbols to the
+// libxcrypt libcrypt.so.2 implementation via dlsym + RTLD_NEXT.
+#define _GNU_SOURCE
+#include <dlfcn.h>
+
+static char *(*real_crypt_r)(const char *, const char *, char *, size_t) = (char * (*)(const char *, const char *, char *, size_t))0;
+
+char *crypt_r(const char *s, const char *salt, char *buf, size_t buflen) {
+    if (!real_crypt_r) real_crypt_r = (char * (*)(const char *, const char *, char *, size_t))dlsym(RTLD_NEXT, "crypt_r");
+    return real_crypt_r(s, salt, buf, buflen);
+}
+
+char *_crypt_blowfish_rn(const char *s, const char *salt, char *buf, size_t *buflen) {
+    if (!buf) return 0;
+    return (char *)crypt_r(s, salt, buf, buflen ? *buflen : 0);
+}
+
+char *_crypt_gensalt_blowfish_rn(const char *s1, const char *s2, unsigned int sLen, char *buffer, unsigned int bufLen) {
+    if (!buffer || bufLen < sLen) return 0;
+    return (char *)crypt_r(s1, s2, buffer, bufLen);
+}
+CEOF
+        cat > shim.map <<'MEOF'
+GLIBC_2.2.5 {
+  global: crypt_r; _crypt_blowfish_rn; _crypt_gensalt_blowfish_rn;
+  local: *;
+};
+MEOF
+        cc -shared -fPIC shim.c -o $out/${appDir}/libcrypt.so.1 \
+          -Wl,--version-script=shim.map \
+          -Wl,-soname,libcrypt.so.1 \
+          -L$out/${appDir} -l:libcrypt.so.2.0.0 -L${pkgs.glibc}/lib -l:libdl.so.2 \
+          -Wl,-rpath,'\$ORIGIN'
+        ln -s libcrypt.so.2.0.0 $out/${appDir}/libcrypt.so.2
+        ln -s libcrypt.so.1 $out/${appDir}/libcrypt.so
       '';
       qtLibs = with pkgs; [
         libsm libice libx11 libxext
