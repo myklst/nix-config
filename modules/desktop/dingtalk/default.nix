@@ -24,7 +24,7 @@
         libsm libice libx11 libxext
         gtk3 glib gdk-pixbuf pango cairo atk
         gnutls libuuid nss nspr cups libxcomposite
-        libxdamage libxfixes libxrender libxi libxrandr libxkbcommon libxcb libdrm expat dbus
+        libxdamage libxfixes libxrender libxi libxrandr libxkbcommon libxcb libdrm expat dbus alsa-lib
       ];
       app = pkgs.symlinkJoin {
         name = "dingtalk";
