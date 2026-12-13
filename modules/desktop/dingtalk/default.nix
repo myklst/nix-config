@@ -15,7 +15,7 @@
         sha256 = "b63b8b47d1336d83d30095e2ddd9fde5108bd9c603513a84745601ca832aaf9d";
       };
       appDir = "opt/apps/com.alibabainc.dingtalk/files/9.0.0-Release.261201001";
-      glibc = pkgs.stdenv.cc.binStdenv.glibc;
+      glibc = pkgs.glibc;
       unpacked = pkgs.runCommand "dingtalk-unpack" { nativeBuildInputs = [ pkgs.dpkg ]; } ''
         mkdir -p $out
         dpkg-deb -x ${deb} $out
