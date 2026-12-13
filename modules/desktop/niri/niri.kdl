@@ -305,6 +305,11 @@ spawn-at-startup "noctalia"
 // harmless: fcitx5 is single-instance, the later one exits by itself.
 spawn-at-startup "fcitx5" "-d"
 
+// Xwayland: the .deb Qt xcb platform plugin needs an X server. niri
+// doesn't start Xwayland itself (it ships a wayland-only config);
+// spawn-at-startup is the standard way to launch it alongside niri.
+spawn-at-startup "xwayland-satellite"
+
 // xdg-desktop-portal for screenshots and screencasts (see ../xdg-portal/).
 // Normally it's started on demand, but Flameshot only talks to an
 // already-running portal; without this, the first PrtSc press fails with
