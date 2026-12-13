@@ -88,6 +88,6 @@
     # the machine has no system compiler either, so a source build dies with
     #   configure: error: no acceptable C compiler found in $PATH
     # macOS has the Xcode CLT clang already, so it is not added there.
-    home.packages = lib.optional pkgs.stdenv.hostPlatform.isLinux [ pkgs.gcc ];
+    home.packages = lib.optionals pkgs.stdenv.hostPlatform.isLinux [ pkgs.gcc ];
   };
 }
