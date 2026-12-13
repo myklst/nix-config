@@ -23,7 +23,7 @@
       qtLibs = with pkgs; [
         libsm libice libx11 libxext
         gtk3 glib gdk-pixbuf pango cairo atk
-        gnutls libuuid nss nspr
+        gnutls libuuid nss nspr cups
       ];
       app = pkgs.symlinkJoin {
         name = "dingtalk";
