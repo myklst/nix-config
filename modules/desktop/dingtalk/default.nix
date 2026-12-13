@@ -16,9 +16,14 @@
       };
       appDir = "opt/apps/com.alibabainc.dingtalk/files/9.0.0-Release.261201001";
       glibc = pkgs.glibc;
-      unpacked = pkgs.runCommand "dingtalk-unpack" { nativeBuildInputs = [ pkgs.dpkg ]; } ''
+      unpacked = pkgs.runCommand "dingtalk-unpack" { nativeBuildInputs = [ pkgs.dpkg pkgs.patchelf ]; } ''
         mkdir -p $out
         dpkg-deb -x ${deb} $out
+        # Point the binary at the NixOS glibc loader so it can run here.
+        # Other .debs shipped to generic Linux systems don't have this
+        # interpreter (a system one is assumed), so they crash on NixOS.
+        patchelf --set-interpreter ${glibc}/lib/ld-linux-x86-64.so.2 \
+          $out/${appDir}/com.alibabainc.dingtalk
       '';
       qtLibs = with pkgs; [
         libsm libice libx11 libxext
@@ -33,21 +38,16 @@
         postBuild = ''
           mkdir -p $out/bin
           cat > $out/bin/dingtalk <<'SH'
-            #!${pkgs.stdenv.shell}
+            #!/bin/sh
             set -eu
             export QT_QPA_PLATFORM=xcb
             # Qt platform plugins are unpackaged (dtwebview); path is the
             # unpacked dir so they resolve relative to the binary.
             export QT_PLUGIN_PATH=${unpacked}/${appDir}
             cd ${unpacked}/${appDir}
-            export LD_PRELOAD="${unpacked}/${appDir}/plugins/dtwebview/libcef.so"
-            # The .deb's binary is glibc-generic; NixOS only has the stub
-            # loader, so point the real glibc loader at it explicitly. Put
-            # the glibc lib dir first so its libm.so.6 shadows the old
-            # one bundled in the .deb.
+            export LD_PRELOAD="./plugins/dtwebview/libcef.so"
             export LD_LIBRARY_PATH="${glibc}/lib:${pkgs.lib.makeLibraryPath qtLibs}:${unpacked}/${appDir}:/run/current-system/sw/lib"
-            exec ${glibc}/lib/ld-linux-x86-64.so.2 \
-              ${unpacked}/${appDir}/com.alibabainc.dingtalk "$@"
+            exec ./com.alibabainc.dingtalk "$@"
           SH
           chmod +x $out/bin/dingtalk
         '';
