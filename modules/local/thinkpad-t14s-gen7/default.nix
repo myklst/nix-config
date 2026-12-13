@@ -111,7 +111,7 @@ in
           # machines without the Xcode CLT, and the user layer has no system
           # compiler either — without one, `mise install` dies with
           #   configure: error: no acceptable C compiler found in $PATH
-          environment.systemPackages = [ pkgs.git pkgs.usbutils pkgs.stdenv.cc ];
+          environment.systemPackages = [ pkgs.git pkgs.usbutils pkgs.gcc ];
 
           # Registers the niri session (greetd can start it; polkit, portals
           # and other system-side wiring). The user's niri config
