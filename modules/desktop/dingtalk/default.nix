@@ -42,9 +42,11 @@
             cd ${unpacked}/${appDir}
             export LD_PRELOAD="${unpacked}/${appDir}/plugins/dtwebview/libcef.so"
             # The .deb's binary is glibc-generic; NixOS only has the stub
-            # loader, so point the real glibc loader at it explicitly.
+            # loader, so point the real glibc loader at it explicitly. Put
+            # the glibc lib dir first so its libm.so.6 shadows the old
+            # one bundled in the .deb.
             exec ${glibc}/lib/ld-linux-x86-64.so.2 \
-              --library-path ${pkgs.lib.makeLibraryPath qtLibs}:${unpacked}/${appDir}:/run/current-system/sw/lib \
+              --library-path ${glibc}/lib:${pkgs.lib.makeLibraryPath qtLibs}:${unpacked}/${appDir}:/run/current-system/sw/lib \
               ${unpacked}/${appDir}/com.alibabainc.dingtalk "$@"
           SH
           chmod +x $out/bin/dingtalk
