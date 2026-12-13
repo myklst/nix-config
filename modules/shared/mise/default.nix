@@ -83,11 +83,12 @@
       };
     };
 
-    # A C compiler for the tools that fall back to compiling from source
+    # A C toolchain for the tools that fall back to compiling from source
     # (e.g. node and python): mise does not install one itself, and on Linux
     # the machine has no system compiler either, so a source build dies with
     #   configure: error: no acceptable C compiler found in $PATH
-    # macOS has the Xcode CLT clang already, so it is not added there.
-    home.packages = lib.optionals pkgs.stdenv.hostPlatform.isLinux [ pkgs.gcc ];
+    # (python-build also needs make). macOS has the Xcode CLT clang and make
+    # already, so they are not added there.
+    home.packages = lib.optionals pkgs.stdenv.hostPlatform.isLinux [ pkgs.gcc pkgs.gnumake ];
   };
 }
