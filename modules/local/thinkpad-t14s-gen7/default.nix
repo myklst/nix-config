@@ -114,6 +114,12 @@ in
           # (~/.config/niri/config.kdl) is written by home-manager below.
           programs.niri.enable = true;
 
+          # Xwayland: the official DingTalk .deb ships only the Qt xcb
+          # platform plugin, not the Wayland one. Nixpkgs' xwayland
+          # package plus this flag gives the session an X display that
+          # Qt xcb apps can find via $DISPLAY.
+          programs.xwayland.enable = true;
+
           # Sound: pipewire, pulse-compatible.
           security.rtkit.enable = true;
           services.pipewire = {
