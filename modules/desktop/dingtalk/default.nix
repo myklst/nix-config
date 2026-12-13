@@ -20,11 +20,15 @@
         mkdir -p $out
         dpkg-deb -x ${deb} $out
       '';
+      qtLibs = with pkgs; [
+        libsm libice libx11 libxext
+        gtk3 glib gdk-pixbuf pango cairo atk
+        gnutls libuuid stdenv.cc.libstdc++
+      ];
       app = pkgs.symlinkJoin {
         name = "dingtalk";
         paths = [ unpacked ];
         meta.mainProgram = "dingtalk";
-        nativeBuildInputs = [ pkgs.makeWrapper ];
         postBuild = ''
           mkdir -p $out/bin
           cat > $out/bin/dingtalk <<'SH'
@@ -39,7 +43,7 @@
             # The .deb's binary is glibc-generic; NixOS only has the stub
             # loader, so point the real glibc loader at it explicitly.
             exec ${glibc}/lib/ld-linux-x86-64.so.2 \
-              --library-path ${unpacked}/${appDir} \
+              --library-path ${pkgs.lib.makeLibraryPath qtLibs}:${unpacked}/${appDir} \
               ${unpacked}/${appDir}/com.alibabainc.dingtalk "$@"
           SH
           chmod +x $out/bin/dingtalk
