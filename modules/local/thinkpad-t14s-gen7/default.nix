@@ -135,6 +135,26 @@ in
           # Qt xcb apps can find via $DISPLAY.
           programs.xwayland.enable = true;
 
+          # Microsoft Office runs through Wine, managed by Bottles (the
+          # Wine prefix manager GUI). Deliberately the Flatpak build, not
+          # nixpkgs' bottles or a bare wineWowPackages: Bottles downloads
+          # its Wine runners at runtime as prebuilt ELFs (with 32-bit
+          # loaders for many installers), which on NixOS would need the
+          # FHS/nix-ld treatment — the Flatpak sandbox simply brings its
+          # own complete FHS runtime, multilib included, and it is the only
+          # distribution Bottles' upstream supports. Xwayland above covers
+          # Wine's X11 output.
+          # The module (services.flatpak) only wires the system side; the
+          # flathub remote is added idempotently here, and the app itself
+          # is one command after the next switch:
+          #   sudo flatpak install flathub com.usebottles.bottles
+          # Then in Bottles: create a bottle ("Application" environment),
+          # and run the Office installer's setup.exe inside it.
+          services.flatpak.enable = true;
+          system.activationScripts.flatpakFlathubRemote.text = ''
+            ${pkgs.flatpak}/bin/flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+          '';
+
           # Sound: pipewire, pulse-compatible.
           security.rtkit.enable = true;
           services.pipewire = {
