@@ -113,6 +113,17 @@ in
           #   configure: error: no acceptable C compiler found in $PATH
           environment.systemPackages = [ pkgs.git pkgs.usbutils pkgs.gcc ];
 
+          # nix-ld: mise installs prebuilt binaries (node, python, ...) that
+          # expect a generic-Linux dynamic linker at /lib64/ld-linux-*.so.2,
+          # which NixOS doesn't have. nix-ld provides one, with a default
+          # library set (libstdc++, zlib, openssl, ...) that covers those
+          # binaries. Without it, mise falls back to compiling every tool
+          # from source, which needs dev headers pyenv can't find on NixOS
+          # (python's make install dies in ensurepip) and node's configure
+          # dies for lack of a python binary. The mise side (all_compile =
+          # false, see ../../shared/mise/) opts into the prebuilt path.
+          programs.nix-ld.enable = true;
+
           # Registers the niri session (greetd can start it; polkit, portals
           # and other system-side wiring). The user's niri config
           # (~/.config/niri/config.kdl) is written by home-manager below.

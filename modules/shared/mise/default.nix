@@ -81,6 +81,15 @@
         # (claude login), so it stays out of this file.
         "npm:@anthropic-ai/claude-code" = "2.1.346";
       };
+
+      # Prefer prebuilt binaries over compiling from source. On NixOS mise
+      # defaults to all_compile=true (prebuilt ELFs don't normally run
+      # there); the NixOS machine enables nix-ld so they do, and compiling
+      # instead is a dead end there anyway: pyenv's python-build needs dev
+      # headers (openssl, zlib, ...) that aren't in the standard paths, and
+      # node's configure script wants a python binary. Setting this
+      # explicitly also silences mise's deprecation warning.
+      settings.all_compile = false;
     };
 
     # A C toolchain for the tools that fall back to compiling from source
