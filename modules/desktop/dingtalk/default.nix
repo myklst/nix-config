@@ -17,7 +17,7 @@
       appDir = "opt/apps/com.alibabainc.dingtalk/files/9.0.0-Release.261201001";
       glibc = pkgs.glibc;
       unpacked = pkgs.runCommand "dingtalk-unpack" {
-        nativeBuildInputs = [ pkgs.dpkg pkgs.patchelf pkgs.libxcrypt pkgs.stdenv.cc.binStdenv pkgs.glibc ];
+        nativeBuildInputs = [ pkgs.dpkg pkgs.patchelf pkgs.libxcrypt pkgs.stdenv pkgs.glibc ];
       } ''
         mkdir -p $out
         dpkg-deb -x ${deb} $out
