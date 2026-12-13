@@ -24,6 +24,10 @@
         # interpreter (a system one is assumed), so they crash on NixOS.
         patchelf --set-interpreter ${glibc}/lib/ld-linux-x86-64.so.2 \
           $out/${appDir}/com.alibabainc.dingtalk
+        # The .deb was built against system glibc's libcrypt.so.1, which
+        # Nix does not ship; alias it to libxcrypt's libcrypt.so.2.
+        ln -s ${pkgs.libxcrypt}/lib/libcrypt.so.2 \
+          $out/${appDir}/libcrypt.so.1
       '';
       qtLibs = with pkgs; [
         libsm libice libx11 libxext
