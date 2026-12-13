@@ -49,7 +49,7 @@
         icon = "${app}/opt/apps/com.alibabainc.dingtalk/files/logo.ico";
         terminal = false;
         categories = [ "Chat" "Office" ];
-        mimeTypes = [ "x-scheme-handler/dingtalk" ];
+        mimeType = "x-scheme-handler/dingtalk";
       };
     };
 }
