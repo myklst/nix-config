@@ -75,6 +75,11 @@
         # @mariozechner/ to @earendil-works/ in 2026-05; the old name is stuck
         # at 0.73.1 and no longer updated.
         "npm:@earendil-works/pi-coding-agent" = "1.4.0";
+
+        # Claude Code: Anthropic's terminal AI coding agent, command name
+        # claude. Same package on Linux and Mac. Login is per-person
+        # (claude login), so it stays out of this file.
+        "npm:@anthropic-ai/claude-code" = "2.1.346";
       };
     };
   };
