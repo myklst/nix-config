@@ -82,13 +82,12 @@ MEOF
             #!/bin/sh
             set -eu
             export QT_QPA_PLATFORM=xcb
-            # The .deb ships no platform plugins; point at the platform
-            # plugins in the Qt5 package and the unpackaged dtwebview
-            # plugin path so the platform plugin resolves from $QT_PLUGIN_PATH.
-            export QT_PLUGIN_PATH="${pkgs.qt5.qtbase}/lib/qt-5.15.19/plugins:${unpacked}/${appDir}"
+            # .deb ships its own platform plugin (libqxcb.so) plus the
+            # unpackaged dtwebview plugin; Qt searches QT_PLUGIN_PATH/platforms/.
+            export QT_PLUGIN_PATH="${unpacked}/${appDir}"
             cd ${unpacked}/${appDir}
             export LD_PRELOAD="./plugins/dtwebview/libcef.so"
-            export LD_LIBRARY_PATH="${glibc}/lib:${pkgs.lib.makeLibraryPath qtLibs}:${pkgs.qt5.qtbase}/lib:${unpacked}/${appDir}:/run/current-system/sw/lib"
+            export LD_LIBRARY_PATH="${glibc}/lib:${pkgs.lib.makeLibraryPath qtLibs}:${unpacked}/${appDir}:/run/current-system/sw/lib"
             exec ./com.alibabainc.dingtalk "$@"
           SH
           chmod +x $out/bin/dingtalk
