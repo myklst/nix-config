@@ -106,8 +106,12 @@ in
 
           # git is the one tool in the system layer: everything else lives in
           # the user layer, and git is kept here for conveniently cloning and
-          # patching things directly on the machine.
-          environment.systemPackages = [ pkgs.git pkgs.usbutils ];
+          # patching things directly on the machine. The C compiler is here
+          # too: mise compiles tools from source (e.g. node and python) on
+          # machines without the Xcode CLT, and the user layer has no system
+          # compiler either — without one, `mise install` dies with
+          #   configure: error: no acceptable C compiler found in $PATH
+          environment.systemPackages = [ pkgs.git pkgs.usbutils pkgs.stdenv.cc ];
 
           # Registers the niri session (greetd can start it; polkit, portals
           # and other system-side wiring). The user's niri config

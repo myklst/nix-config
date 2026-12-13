@@ -11,7 +11,7 @@
 # the server no longer accepts (awscli fails with a 400, and one tool failing
 # to resolve poisons the whole table), and it doesn't understand the
 # "fetch from a repo's release page" github: syntax.
-{ inputs, ... }:
+{ inputs, lib, ... }:
 
 {
   homeModules.base = { pkgs, ... }: {
@@ -82,5 +82,12 @@
         "npm:@anthropic-ai/claude-code" = "2.1.346";
       };
     };
+
+    # A C compiler for the tools that fall back to compiling from source
+    # (e.g. node and python): mise does not install one itself, and on Linux
+    # the machine has no system compiler either, so a source build dies with
+    #   configure: error: no acceptable C compiler found in $PATH
+    # macOS has the Xcode CLT clang already, so it is not added there.
+    home.packages = lib.optional pkgs.stdenv.hostPlatform.isLinux [ pkgs.stdenv.cc ];
   };
 }
