@@ -1,0 +1,55 @@
+# DingTalk desktop client, installed from the official Linux .deb.
+#
+# nixpkgs has no dingtalk-desktop package (checked in both stable and
+# unstable), and the company doesn't distribute flat tarballs, so a .deb
+# download with the official URL is the cleanest source.
+#
+# The .deb is unpacked with dpkg-deb; the launcher script replicates what
+# its Elevator.sh does (cd into the version dir, set the Qt platform plugin
+# path, preload the cef lib, run the binary).
+{
+  homeModules.desktop = { pkgs, ... }:
+    let
+      deb = pkgs.fetchurl {
+        url = "https://dtapp-pub.dingtalk.com/dingtalk-desktop/xc_dingtalk_update/linux_deb/Release/com.alibabainc.dingtalk_9.0.0.261201001_amd64.deb";
+        sha256 = "b63b8b47d1336d83d30095e2ddd9fde5108bd9c603513a84745601ca832aaf9d";
+      };
+      appDir = "opt/apps/com.alibabainc.dingtalk/files/9.0.0-Release.261201001";
+      unpacked = pkgs.runCommand "dingtalk-unpack" { nativeBuildInputs = [ pkgs.dpkg ]; } ''
+        mkdir -p $out
+        dpkg-deb -x ${deb} $out
+      '';
+      app = pkgs.symlinkJoin {
+        name = "dingtalk";
+        paths = [ unpacked ];
+        meta.mainProgram = "dingtalk";
+        nativeBuildInputs = [ pkgs.makeWrapper ];
+        postBuild = ''
+          cat > $out/bin/dingtalk <<'SH'
+            #!${pkgs.stdenv.shell}
+            set -eu
+            export QT_QPA_PLATFORM=xcb
+            # Qt platform plugins are unpackaged (dtwebview); path is the
+            # unpacked dir so they resolve relative to the binary.
+            export QT_PLUGIN_PATH=${unpacked}/${appDir}
+            cd ${unpacked}/${appDir}
+            LD_PRELOAD="./plugins/dtwebview/libcef.so" ./com.alibabainc.dingtalk "$@"
+          SH
+          chmod +x $out/bin/dingtalk
+        '';
+      };
+    in
+    {
+      home.packages = [ app ];
+
+      xdg.desktopEntries.dingtalk = {
+        name = "DingTalk";
+        comment = "DingTalk desktop client";
+        exec = "${app}/bin/dingtalk";
+        icon = "${app}/opt/apps/com.alibabainc.dingtalk/files/logo.ico";
+        terminal = false;
+        categories = [ "Chat" "Office" ];
+        mimeTypes = [ "x-scheme-handler/dingtalk" ];
+      };
+    };
+}
