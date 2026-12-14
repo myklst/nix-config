@@ -46,6 +46,17 @@
           # File chooser: same backend, no extra dependencies — gives apps a
           # native open/save dialog instead of each toolkit's fallback.
           "org.freedesktop.impl.portal.FileChooser" = [ "gnome" ];
+          # AppChooser is the backend behind the portal's OpenURI interface.
+          # Chrome's "Show in folder" prefers it (OpenDirectory): the portal
+          # daemon then opens the folder through org.freedesktop.FileManager1
+          # from its own clean environment. Without this line OpenURI isn't
+          # exported at all, and Chrome falls back to spawning `xdg-open` as
+          # a child — which inherits the LD_LIBRARY_PATH that Chrome's
+          # nixpkgs wrapper sets (a long list of Chrome's own libraries), so
+          # Nautilus loads Chrome's older GTK4 and dies with a symbol lookup
+          # error before any window appears. The D-Bus service links that
+          # make FileManager1 activatable live in ../nautilus/.
+          "org.freedesktop.impl.portal.AppChooser" = [ "gnome" ];
         };
       };
 
