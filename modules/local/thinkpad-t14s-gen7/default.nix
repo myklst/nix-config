@@ -99,7 +99,11 @@ fi
 export HBASE_CONF_DIR
 if [ ! -f "$HBASE_CONF_DIR/hbase-site.xml" ]; then
   mkdir -p "$HBASE_CONF_DIR"
-  cp -r "$ALIHBASE_HOME/conf/." "$HBASE_CONF_DIR/"
+  # --no-preserve=mode: store files are mode 444 (nix forces read-only on
+  # everything in the store); plain cp -r would seed them read-only too and
+  # hbase-site.xml could then not be edited without a manual chmod.
+  cp -r --no-preserve=mode "$ALIHBASE_HOME/conf/." "$HBASE_CONF_DIR/"
+  chmod -R u+rwX "$HBASE_CONF_DIR"
 fi
 exec "$ALIHBASE_HOME/bin/hbase" "$@"
 ALIHBASE_WRAPPER_EOF
