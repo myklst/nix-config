@@ -13,10 +13,11 @@
 # satty: boxes, arrows, text, pixelate/blur for redaction; save or copy on
 # exit. The copy button uses wl-copy (../wl-clipboard/).
 #
-# Why not Flameshot (../../shared/flameshot/): on Wayland it depends on the
-# portal, and the portal depends on niri's org.gnome.Shell.Screenshot D-Bus
-# API — which niri 26.04 never replies to (it takes the screenshot, saves it,
-# and leaves the caller hanging forever). grim's path has no such dependency.
+# Why not Flameshot (it was in the shared layer once, removed): on Wayland
+# it depends on the portal, and the portal depends on niri's
+# org.gnome.Shell.Screenshot D-Bus API — which niri 26.04 never replies to
+# (it takes the screenshot, saves it, and leaves the caller hanging forever).
+# grim's path has no such dependency.
 # Interactive screenshots are niri's own UI, on the Print key
 # (../niri/niri.kdl).
 #

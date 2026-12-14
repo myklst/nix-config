@@ -1,8 +1,10 @@
 # xdg-desktop-portal: when a program wants to take a screenshot, record the
 # screen or share it, it doesn't touch the desktop directly — it asks through
-# this. Flameshot (../../shared/flameshot/) can only go through it on Wayland,
-# no portal means no screenshots; Teams and friends also rely on its
-# screencast interface during meetings.
+# this. Regular and sandboxed programs can only take screenshots through it
+# on Wayland — no portal, no screenshots for them. Teams and friends also
+# rely on its screencast interface during meetings. (grim is the exception:
+# it talks to niri's wlr-screencopy directly, no portal involved,
+# see ../screenshots/.)
 #
 # Backend is xdg-desktop-portal-gnome: niri itself implements the GNOME
 # screenshot and screencast interfaces it needs

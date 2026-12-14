@@ -461,19 +461,6 @@ window-rule {
     }
 }
 
-// Flameshot's semi-transparent mask while selecting a region must cover the
-// whole screen and not be tiled like a normal window. The rounding and blur
-// above would apply to it too — turn both off here. Its window has no
-// app-id (empty), only the title identifies it.
-window-rule {
-    match title="^flameshot$"
-    open-fullscreen true
-    geometry-corner-radius 0
-    background-effect {
-        blur false
-    }
-}
-
 // Noctalia's settings window is a small floating window, taking no tiling
 // space.
 window-rule {
@@ -535,8 +522,8 @@ binds {
 
     // Screenshots: niri's built-in UI (region select, copy or save) with the
     // dedicated key, plus the whole-screen variant on Shift. CLI/SSH use is
-    // covered by grim + slurp (../screenshots/). Flameshot does not work
-    // here — see the comment in ../../shared/flameshot/.
+    // covered by grim + slurp (../screenshots/). (Flameshot used to be the
+    // team's annotation tool, but its portal chain hangs on niri — removed.)
     Print hotkey-overlay-title="Screenshot: Select" { screenshot; }
     Shift+Print hotkey-overlay-title="Screenshot: Whole Screen" { screenshot-screen; }
     Alt+Print hotkey-overlay-title="Screenshot: Current Window" { screenshot-window; }
