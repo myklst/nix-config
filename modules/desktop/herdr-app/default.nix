@@ -31,14 +31,14 @@
       };
 
       # NEEDED entries (ldd). autoPatchelf rewrites the interpreter and adds
-      # an RPATH over these. libXau/libXdmcp ride along with libxcb.
+      # an RPATH over these. libxau/libxdmcp ride along with libxcb.
       neededLibs = with pkgs; [
         libbsd
         libmd
         libxkbcommon
-        xorg.libxcb
-        xorg.libXau
-        xorg.libXdmcp
+        libxcb
+        libxau
+        libxdmcp
         libgcc
       ];
 
