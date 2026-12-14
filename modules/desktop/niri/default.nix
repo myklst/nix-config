@@ -4,7 +4,7 @@
 # that want the desktop; it is not in the team's shared base (some colleagues
 # use Macs, where these packages don't even evaluate).
 #
-# From nixos-unstable: the stable 25.05 channel's niri is far older.
+# From nixos-unstable: the stable channel's niri lags far behind.
 { inputs, ... }:
 
 {

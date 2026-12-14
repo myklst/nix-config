@@ -3,7 +3,8 @@
 # Shared with the team; changing this file changes it for everyone. Available
 # on both Linux and macOS.
 #
-# Taken from nixos-unstable: the stable 25.05 channel doesn't have it yet.
+# Taken from nixos-unstable: it's newer there, and colleagues on older
+# stable channels get it too.
 { inputs, ... }:
 
 {

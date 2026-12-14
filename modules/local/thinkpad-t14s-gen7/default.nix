@@ -59,15 +59,6 @@ in
           # Set on first install, never change after.
           system.stateVersion = "26.11";
 
-          # nixpkgs 26.11 marks gtk2 as broken (it gets removed in 27.05),
-          # while home-manager 25.05's input method module (fcitx5)
-          # unconditionally generates gtk2's immodule cache. This is the
-          # official escape hatch; allow it for now, and upgrade home-manager
-          # before moving to a version where gtk2 no longer exists.
-          nixpkgs.config.problems.handlers = {
-            "gtk+".broken = "ignore";
-          };
-
           # Without this, the next nixos-rebuild --flake stops working.
           nix.settings.experimental-features = [ "nix-command" "flakes" ];
 
@@ -244,14 +235,10 @@ in
             home.username = "nixos";
             home.homeDirectory = "/home/nixos";
 
-            # Aligned with the home-manager channel in the flake
-            # (release-25.05).
+            # Config format version. Set to the home-manager version at
+            # first install, never changed afterwards - the channel has
+            # since moved on to 26.11, stateVersion stays where it was.
             home.stateVersion = "25.05";
-
-            # home-manager 25.05 by default checks that its nixpkgs is also
-            # 25.05; here system and home both deliberately use 26.11, so
-            # turn the check off.
-            home.enableNixpkgsReleaseCheck = false;
 
             # Machine-specific niri settings, include'd at the end of the
             # shared config.kdl (see modules/desktop/niri/niri.kdl). Network
@@ -263,8 +250,8 @@ in
 
             # Git identity. A per-person thing, never in the shared layer;
             # placeholders for now — remember to replace with your own.
-            programs.git.userName = "nixos";
-            programs.git.userEmail = "nixos@example.com";
+            programs.git.settings.user.name = "nixos";
+            programs.git.settings.user.email = "nixos@example.com";
 
             # Rex personal server: machine-local, one account. Built with
             # Nix's own package (no system service), so programs.ssh must

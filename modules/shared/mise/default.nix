@@ -6,11 +6,12 @@
 # Uses home-manager's own module instead of a plain home.packages entry: it
 # also wires the activation hook into zsh, otherwise versions never switch.
 #
-# mise itself comes from nixos-unstable, like niri. Stable 25.05 has 2025.5.3,
-# which is too old and breaks in two places: the aqua backend requests URLs
+# mise itself comes from nixos-unstable, like niri: it moves fast, and
+# colleagues on older stable channels get a current one too. (25.05's
+# 2025.5.3 was too old and broke in two places: the aqua backend requests URLs
 # the server no longer accepts (awscli fails with a 400, and one tool failing
-# to resolve poisons the whole table), and it doesn't understand the
-# "fetch from a repo's release page" github: syntax.
+# to resolve poisons the whole table), and it didn't understand the
+# "fetch from a repo's release page" github: syntax.)
 { inputs, lib, ... }:
 
 {

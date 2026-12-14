@@ -7,13 +7,19 @@
   description = "Shared home-manager config for the team, plus configs for one Ubuntu VM and one real NixOS machine";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-25.05";
+    # The single nixpkgs pin, 26.11: shared by the team's home-manager layer
+    # (homeModules), the VM's home config and — via the nixpkgs-nixos alias
+    # below — the real NixOS machine's system. Update this line at every
+    # major release. Desktop software that moves fast (niri, ghostty, mise,
+    # ...) still comes from nixpkgs-unstable, see those modules.
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
 
-    # The channel the real NixOS machine's system (modules/local/thinkpad-t14s-gen7/) is
-    # built from. Don't reuse the nixos-25.05 pin above: that one pairs with
-    # home-manager, and building the system from it would downgrade a fresh
-    # install. Update this line at every major release.
-    nixpkgs-nixos.url = "github:NixOS/nixpkgs/nixos-26.11";
+    # The channel the real NixOS machine's system (modules/local/thinkpad-t14s-gen7/)
+    # is built from. It used to carry its own pin (newer than the home
+    # channel, so a fresh install wouldn't be downgraded); both are 26.11
+    # now, so it is just an alias — one revision for system and home,
+    # updated together.
+    nixpkgs-nixos.follows = "nixpkgs";
 
     # The rolling channel, for desktop software that moves fast (niri and
     # friends) where we want the latest stable release.
@@ -26,14 +32,8 @@
     # means dropping a file into that directory, no edits needed here.
     import-tree.url = "github:denful/import-tree";
 
-    # Noctalia Shell: the official repo, pinned to the latest stable tag
-    # v5.0.1.
-    noctalia = {
-      url = "github:noctalia-dev/noctalia-shell/v5.0.1";
-      inputs.nixpkgs.follows = "nixpkgs-unstable";
-    };
     home-manager = {
-      url = "github:nix-community/home-manager/release-25.05";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 

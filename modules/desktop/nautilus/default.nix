@@ -7,8 +7,9 @@
 #
 # tracker-miners powers the search box; Nautilus has no search without it.
 # No autostart needed — D-Bus starts the indexer on demand. Upstream renamed
-# the package to LocalSearch; nixpkgs 26.11 has the new name, 25.05 (the VM's
-# channel) still the old one — take whichever exists.
+# the package to LocalSearch; nixpkgs 26.11 has the new name, older consumer
+# channels (a colleague still on 25.05) still the old one — take whichever
+# exists.
 {
   homeModules.desktop = { pkgs, ... }: {
     home.packages = [

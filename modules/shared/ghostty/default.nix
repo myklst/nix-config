@@ -2,8 +2,8 @@
 # it for everyone.
 #
 # Linux and Mac don't use the same package: nixpkgs' ghostty is Linux-only,
-# and on Mac it's ghostty-bin (Apple silicon only, and not yet in the
-# nixos-25.05 channel). Macs that can't get it set package to null:
+# and on Mac it's ghostty-bin (Apple silicon only, and not in every stable
+# channel). Macs that can't get it set package to null:
 # home-manager still writes the config; the user installs the app itself from
 # ghostty.org.
 #

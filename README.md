@@ -153,9 +153,9 @@ echo 'experimental-features = nix-command flakes' >> ~/.config/nix/nix.conf
 ```nix
 {
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-25.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     home-manager = {
-      url = "github:nix-community/home-manager/release-25.05";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     teamcfg.url = "github:myklst/nix-config";
@@ -175,11 +175,11 @@ echo 'experimental-features = nix-command flakes' >> ~/.config/nix/nix.conf
             # Everything below is yours; the shared config doesn't have it
             home.username = "alice";
             home.homeDirectory = "/Users/alice";   # on Linux it's /home/alice
-            home.stateVersion = "25.05";           # set this on first install, never change it afterwards
+            home.stateVersion = "26.11";           # set this on first install, never change it afterwards
             programs.home-manager.enable = true;   # keeps the home-manager command available
 
-            programs.git.userName = "Alice";
-            programs.git.userEmail = "alice@example.com";
+            programs.git.settings.user.name = "Alice";
+            programs.git.settings.user.email = "alice@example.com";
 
             # Want to add something of your own? Write it right here, e.g.:
             # home.packages = [ nixpkgs.legacyPackages.aarch64-darwin.wget ];
@@ -194,7 +194,7 @@ echo 'experimental-features = nix-command flakes' >> ~/.config/nix/nix.conf
 
 ```bash
 cd ~/.config/home-manager
-nix run home-manager/release-25.05 -- switch -b backup --flake .#alice
+nix run home-manager/release-26.11 -- switch -b backup --flake .#alice
 ```
 
 `-b backup` means: if you already have files like `.zshrc`, they get renamed
@@ -216,7 +216,7 @@ It doesn't update automatically. Whenever you want to update, run this in your o
 
 ```bash
 nix flake update teamcfg
-nix run home-manager/release-25.05 -- switch -b backup --flake .#alice
+nix run home-manager/release-26.11 -- switch -b backup --flake .#alice
 ```
 
 Versions are recorded in your own `flake.lock`, so your environment won't

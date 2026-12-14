@@ -11,8 +11,9 @@
 # flake.lock, no auto upgrade. The extensions directory stays writable, so
 # everyone installing more from inside VS Code is unaffected.
 #
-# From nixos-unstable: stable 25.05 has 1.105, too far behind. The unstable
-# package only supports Apple silicon Macs; Intel Macs can't install it.
+# From nixos-unstable: the stable channel's VS Code lags too far behind.
+# The unstable package only supports Apple silicon Macs; Intel Macs can't
+# install it.
 { inputs, ... }:
 
 {

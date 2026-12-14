@@ -1,19 +1,16 @@
 # Noctalia Shell: the shell around niri, providing the status bar, launcher,
-# notifications, lock screen and other UI. Built from the v5.0.1 tag of its
-# own repository (version pinned in ../../../flake.nix's inputs).
+# notifications, lock screen and other UI. The module writing its config is
+# home-manager 26.11's built-in programs.noctalia (upstream donated it); it
+# used to be imported from the noctalia-shell repository, but with both
+# present home-manager errors out on the doubly-declared options.
 #
 # The values below are only "initial values at boot"; changing them in
 # Noctalia's settings UI on the machine still works, and what you change is
 # stored in ~/.local/state/noctalia/settings.toml, overriding what's written
 # here. Where the options come from:
 # https://docs.noctalia.dev/noctalia/configuration/
-{ inputs, ... }:
-
 {
   homeModules.desktop = {
-    # Noctalia's official home-manager module; it writes the config file.
-    imports = [ inputs.noctalia.homeModules.default ];
-
     programs.noctalia = {
       enable = true;
 

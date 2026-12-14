@@ -12,11 +12,10 @@
 # in a launcher script) instead of setting a global environment variable —
 # that would drag Ubuntu's own commands astray and crash them.
 #
-# It must come from the same channel as mesa (nixpkgs-unstable). A stable
-# 25.05 package with unstable mesa dies on startup at:
-#   libc.so.6: version `GLIBC_ABI_GNU2_TLS' not found (required by libgallium-26.2.2.so)
-# That's the two glibc versions differing (2.40 vs 2.42), unrelated to the
-# GPU.
+# It must come from the same channel as mesa (nixpkgs-unstable). A
+# stable-channel package with unstable mesa dies on startup (glibc version
+# mismatch: `GLIBC_ABI_GNU2_TLS' not found, required by libgallium) —
+# unrelated to the GPU.
 { inputs, ... }:
 
 {

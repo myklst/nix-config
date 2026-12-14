@@ -28,8 +28,8 @@
 
           # Git identity. Per-person things like this must not go into the
           # shared layer.
-          programs.git.userName = "vagrant";
-          programs.git.userEmail = "vagrant@example.com";
+          programs.git.settings.user.name = "vagrant";
+          programs.git.settings.user.email = "vagrant@example.com";
 
           # Shortcut to re-apply the config after changes. It embeds this
           # machine's name, which is why it lives here too.
