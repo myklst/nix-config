@@ -47,8 +47,17 @@ let
       dontBuild = true;
       unpackPhase = "tar xzf $src && cd alihbase-${version}";
       installPhase = ''
-        mkdir -p $out/share $out/bin
+        mkdir -p $out/share $out/bin $out/lib
         cp -r . $out/share/alihbase
+        # jnr-posix (inside the bundled jruby) dlopens "libcrypt.so.1" to get
+        # its libc handle — a historical quirk. NixOS glibc ships no libcrypt
+        # at all and nixpkgs' libxcrypt only provides libcrypt.so.2, so without
+        # this compat symlink the whole native POSIX backend fails to load,
+        # jruby falls back to pure-Java POSIX, and `hbase shell` dies on the
+        # first fstat ("NotImplementedError: fstat unimplemented"). The symlink
+        # target pulls in glibc (via libxcrypt's dependency), and dlsym through
+        # the handle resolves fstat/stat/etc. from there — verified working.
+        ln -s ${pkgs.libxcrypt}/lib/libcrypt.so.2 $out/lib/libcrypt.so.1
         chmod -R u=rwX,go=rX $out/share/alihbase
         chmod +x $out/share/alihbase/bin/hbase
         cat > $out/bin/hbase <<'ALIHBASE_WRAPPER_EOF'
@@ -71,6 +80,14 @@ while [ -h "$_source" ]; do
   esac
 done
 export ALIHBASE_HOME="$(cd -- "$(dirname -- "$_source")/../share/alihbase" && pwd)"
+# Make the libcrypt.so.1 compat symlink (see installPhase) findable by the
+# JVM's dlopen — this is what keeps jnr-posix on its native backend.
+_pkgdir="$(cd -- "$(dirname -- "$_source")/.." && pwd)"
+if [ -n "$LD_LIBRARY_PATH" ]; then
+  export LD_LIBRARY_PATH="$_pkgdir/lib:$LD_LIBRARY_PATH"
+else
+  export LD_LIBRARY_PATH="$_pkgdir/lib"
+fi
 if [ -z "$HBASE_LOG_DIR" ]; then
   HBASE_LOG_DIR="$HOME/.local/state/alihbase/logs"
 fi
