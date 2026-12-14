@@ -66,6 +66,10 @@
         # fetches prebuilt archives straight from the repo's release page.
         # Use this for tools missing from the registry. Colons must be quoted.
         "github:aliyun/aliyun-cli" = "3.3.16";
+        # mongocli (nixpkgs dropped it in favor of atlascli; this is the
+        # original github:mongodb/mongodb-cli, command `mongocli`). Go
+        # binary, runs anywhere.
+        "github:mongodb/mongodb-cli" = "2.0.12";
         # buildkit: the Linux archive ships buildctl and the buildkitd daemon,
         # the Mac archive only buildctl. buildkitd needs root (or rootlesskit)
         # to run, so we install but never start it.
