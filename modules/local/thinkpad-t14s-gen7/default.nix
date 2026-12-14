@@ -63,14 +63,14 @@ export JAVA_HOME="${pkgs.jdk11}"
 # symlink, so $0 may be a symlink into the store's actual package file.
 _source="$0"
 while [ -h "$_source" ]; do
-  _dir=$(CDPATH='' cd -- "$(dirname -- "$_source")" && pwd)
+  _dir=$(cd -- "$(dirname -- "$_source")" && pwd)
   _source=$(readlink -- "$_source")
   case "$_source" in
     /*) ;;
     *) _source="$_dir/$_source" ;;
   esac
 done
-export ALIHBASE_HOME="$(CDPATH='' cd -- "$(dirname -- "$_source")/../share/alihbase" && pwd)"
+export ALIHBASE_HOME="$(cd -- "$(dirname -- "$_source")/../share/alihbase" && pwd)"
 if [ -z "$HBASE_LOG_DIR" ]; then
   HBASE_LOG_DIR="$HOME/.local/state/alihbase/logs"
 fi
