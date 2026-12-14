@@ -20,11 +20,69 @@
 #   User      home-manager mounted as a NixOS module (no longer standalone),
 #             picking up the team's shared base layer and the niri desktop
 #             layer — the same set as the VM's (../kvm-ubuntu/).
-{ config, inputs, ... }:
+{ config, inputs, withSystem, ... }:
 
 let
   # The hms alias on the machine pulls from here.
   githubRepo = "github:myklst/nix-config";
+
+  # AliHBase (hbaseue-shell): Alibaba's prebuilt HBase distribution for the
+  # internal HBase cluster, wrapped as the `hbase` command (`hbase shell`
+  # opens the interactive shell). The tarball is fetched as-is — its
+  # conf/hbase-site.xml (zookeeper quorum + credentials) is a read-only
+  # default in the store; edits go in a per-user copy, seeded on first run
+  # into ~/.config/alihbase/conf/ and picked up via HBASE_CONF_DIR (the
+  # wrapper does this for you — see $out/bin/hbase). It depends on Java:
+  # the bundled conf/hbase-env.sh still sets -XX:+UseConcMarkSweepGC, which
+  # only exists on Java 8-13, so jdk11 from nixpkgs (verified to run), not
+  # the default pkgs.jdk.
+  alihbase = withSystem "x86_64-linux" ({ pkgs, lib, ... }:
+    pkgs.stdenv.mkDerivation rec {
+      pname = "hbaseue-shell";
+      version = "2.0.22";
+      src = pkgs.fetchurl {
+        url = "https://hbaseuepublic.oss-cn-beijing.aliyuncs.com/hbaseue-shell.tar.gz?spm=5176.connect.0.0.3769424dVfue42&file=hbaseue-shell.tar.gz";
+        hash = "sha256-Lv/tPewIGc91MGyNr2Zix333blzISYjxGAVyjm6v5V4=";
+      };
+      dontBuild = true;
+      unpackPhase = "tar xzf $src && cd alihbase-${version}";
+      installPhase = ''
+        mkdir -p $out/share $out/bin
+        cp -r . $out/share/alihbase
+        chmod -R u=rwX,go=rX $out/share/alihbase
+        chmod +x $out/share/alihbase/bin/hbase
+        cat > $out/bin/hbase <<'ALIHBASE_WRAPPER_EOF'
+#!/bin/sh
+# Wrapper around AliHBase's bin/hbase. Points JAVA_HOME at the Nix-provided
+# JDK and HBASE_LOG_DIR/HBASE_CONF_DIR at writable directories (the store
+# itself is read-only). HBASE_CONF_DIR defaults to ~/.config/alihbase/conf:
+# on first run the distribution's own conf is seeded into it, so hbase-site.xml
+# (the internal cluster config) can be edited there without touching the flake.
+export JAVA_HOME="${pkgs.jdk11}"
+export ALIHBASE_HOME="$(dirname -- "$0")/../share/alihbase"
+if [ -z "$HBASE_LOG_DIR" ]; then
+  HBASE_LOG_DIR="$HOME/.local/state/alihbase/logs"
+fi
+export HBASE_LOG_DIR
+mkdir -p "$HBASE_LOG_DIR"
+if [ -z "$HBASE_CONF_DIR" ]; then
+  HBASE_CONF_DIR="$HOME/.config/alihbase/conf"
+fi
+export HBASE_CONF_DIR
+if [ ! -f "$HBASE_CONF_DIR/hbase-site.xml" ]; then
+  mkdir -p "$HBASE_CONF_DIR"
+  cp -r "$ALIHBASE_HOME/conf/." "$HBASE_CONF_DIR/"
+fi
+exec "$ALIHBASE_HOME/bin/hbase" "$@"
+ALIHBASE_WRAPPER_EOF
+        chmod +x $out/bin/hbase
+      '';
+      meta = with lib; {
+        description = "AliHBase (hbaseue-shell) CLI for the internal HBase cluster";
+        license = licenses.asl20;
+        platforms = platforms.linux;
+      };
+    });
 in
 {
   flake.nixosConfigurations.thinkpad-t14s-gen7 =
@@ -220,7 +278,7 @@ in
         {
           home-manager.useGlobalPkgs = true;
           home-manager.useUserPackages = true;
-          # home-manager manages ~/.ssh/config now (matchBlocks), which
+          # home-manager manages ~/.ssh/config now (ssh settings), which
           # conflicts with the hand-written file. Let home-manager back it
           # up automatically instead of refusing to link it.
           home-manager.backupFileExtension = "bak";
@@ -239,6 +297,10 @@ in
             # first install, never changed afterwards - the channel has
             # since moved on to 26.11, stateVersion stays where it was.
             home.stateVersion = "25.05";
+
+            # AliHBase (hbaseue-shell), the internal HBase shell tool: see
+            # the derivation in the file's top-level `let`.
+            home.packages = [ alihbase ];
 
             # Machine-specific niri settings, include'd at the end of the
             # shared config.kdl (see modules/desktop/niri/niri.kdl). Network
@@ -259,11 +321,18 @@ in
             programs.rex.enable = true;
             services.rex.enable = true;
             programs.ssh.enable = true;
+            # home-manager 26.11 renamed matchBlocks to settings (with real
+            # ssh_config directive names, not the module's old lowercase
+            # aliases), and its built-in default block is being removed.
+            # The defaults it writes are all stock OpenSSH defaults
+            # (ForwardAgent no, Compression no, ...), so turning the block
+            # off changes nothing.
+            programs.ssh.enableDefaultConfig = false;
             # Preserve the hand-written host entry in the home-manager-owned
             # ~/.ssh/config file.
-            programs.ssh.matchBlocks."lek-ws.sige.la" = {
-              hostname = "lek-ws.sige.la";
-              user = "ubuntu";
+            programs.ssh.settings."lek-ws.sige.la" = {
+              HostName = "lek-ws.sige.la";
+              User = "ubuntu";
             };
 
             # The entry point for future config changes: after pushing to
