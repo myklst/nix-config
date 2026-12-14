@@ -11,7 +11,7 @@
 # channels (a colleague still on 25.05) still the old one — take whichever
 # exists.
 {
-  homeModules.desktop = { pkgs, ... }: {
+  homeModules.desktop = { pkgs, lib, ... }: {
     home.packages = [
       pkgs.nautilus
       pkgs.gvfs
@@ -27,12 +27,14 @@
     # "Show in folder" in a browser's download list doesn't spawn Nautilus
     # directly — it asks D-Bus to do it, through the standard
     # org.freedesktop.FileManager1 interface the package ships a service file
-    # for. Neither machine's system bus scans the Nix home profile for service
-    # files (the Ubuntu VM's D-Bus only looks at its own directories; on the
-    # NixOS box the home profile isn't in the system bus's search path either),
-    # so without the links below the call dies with ServiceUnknown and nothing
-    # opens at all. (Chrome reaches this interface through the portal's
-    # OpenURI daemon, which routes it here — see ../../xdg-portal/.)
+    # for. The VM's Ubuntu session bus never scans the Nix profile for
+    # service files (it inherits Ubuntu's XDG_DATA_DIRS, set long before the
+    # desktop is), so without the links below the call dies with
+    # ServiceUnknown and nothing opens at all. On NixOS the profile is
+    # scanned and the links are redundant — kept anyway: one mechanism on
+    # both machines, and they are identical to what the profile would answer.
+    # (Chrome reaches this interface through the portal's OpenURI daemon,
+    # which routes it here — see ../../xdg-portal/.)
     # ~/.local/share is always searched, no environment needed.
     xdg.dataFile = {
       "dbus-1/services/org.freedesktop.FileManager1.service".source =
@@ -40,5 +42,24 @@
       "dbus-1/services/org.gnome.Nautilus.service".source =
         "${pkgs.nautilus}/share/dbus-1/services/org.gnome.Nautilus.service";
     };
+
+    # gvfs's own D-Bus services: gvfsd (the daemon behind trash://) and the
+    # volume monitors behind the USB/SD/MTP "places". Same VM-bus blindness
+    # as the two links above. Loading the GIO modules themselves is each
+    # machine's own job — GIO_EXTRA_MODULES is session-wide: NixOS machines
+    # get it from services.gvfs, the VM exports it in .zprofile before
+    # exec'ing niri (see ../../local/kvm-ubuntu/).
+    xdg.dataFile = lib.listToAttrs (map
+      (name: lib.nameValuePair "dbus-1/services/${name}" {
+        source = "${pkgs.gvfs}/share/dbus-1/services/${name}";
+      })
+      [
+        "org.gtk.vfs.Daemon.service"
+        "org.gtk.vfs.Metadata.service"
+        "org.gtk.vfs.AfcVolumeMonitor.service"
+        "org.gtk.vfs.GPhoto2VolumeMonitor.service"
+        "org.gtk.vfs.MTPVolumeMonitor.service"
+        "org.gtk.vfs.UDisks2VolumeMonitor.service"
+      ]);
   };
 }

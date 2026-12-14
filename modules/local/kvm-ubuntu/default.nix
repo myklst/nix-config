@@ -146,6 +146,13 @@
                 # and can't see the Nix-installed ones (ghostty etc.), so add
                 # Nix's share directory.
                 export XDG_DATA_DIRS="$HOME/.nix-profile/share:''${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
+                # gvfs's GIO modules — the backend of Nautilus's Trash
+                # (trash://) and network places. gio only loads modules from
+                # $GIO_EXTRA_MODULES, and nothing on this Ubuntu base sets
+                # it, so without this line Trash dies with "trash locations
+                # are not supported". The NixOS machine gets the same effect
+                # from services.gvfs instead.
+                export GIO_EXTRA_MODULES=${pkgs.gvfs}/lib/gio/modules
                 # If the desktop fails to start, the errors are in
                 # ~/.local/state/niri.log
                 mkdir -p ~/.local/state

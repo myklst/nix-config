@@ -231,6 +231,16 @@ in
           # usbutils adds lsusb for troubleshooting.
           services.udisks2.enable = true;
 
+          # GVfs: the userspace filesystem behind Nautilus's Trash (trash://)
+          # and its "places" (network shares, MTP phones). Installing the gvfs
+          # package — the home layer does, ../../desktop/nautilus/ — is not
+          # enough: its GIO modules only load when GIO_EXTRA_MODULES points at
+          # them, and gio refuses to touch trash:// without them, so Nautilus
+          # reports "trash locations are not supported". This module sets the
+          # variable (composing with the dconf/glib-networking entries the
+          # session already has) and registers the daemons with D-Bus/systemd.
+          services.gvfs.enable = true;
+
           # UPower: battery data over D-Bus. Noctalia's battery widget reads
           # it and hides itself entirely when the service is missing — on a
           # fresh install the bar showed no battery at all until this.
