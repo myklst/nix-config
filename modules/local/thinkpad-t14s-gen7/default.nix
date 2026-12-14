@@ -36,7 +36,7 @@ let
   # the bundled conf/hbase-env.sh still sets -XX:+UseConcMarkSweepGC, which
   # only exists on Java 8-13, so jdk11 from nixpkgs (verified to run), not
   # the default pkgs.jdk.
-  alihbase = withSystem "x86_64-linux" ({ pkgs, lib, ... }:
+  alihbase = withSystem "x86_64-linux" ({ pkgs, ... }:
     pkgs.stdenv.mkDerivation rec {
       pname = "hbaseue-shell";
       version = "2.0.22";
@@ -77,10 +77,10 @@ exec "$ALIHBASE_HOME/bin/hbase" "$@"
 ALIHBASE_WRAPPER_EOF
         chmod +x $out/bin/hbase
       '';
-      meta = with lib; {
+      meta = {
         description = "AliHBase (hbaseue-shell) CLI for the internal HBase cluster";
-        license = licenses.asl20;
-        platforms = platforms.linux;
+        license = "asl20";
+        platforms = [ "x86_64-linux" ];
       };
     });
 in
