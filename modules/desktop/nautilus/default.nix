@@ -41,7 +41,6 @@
         "${pkgs.nautilus}/share/dbus-1/services/org.freedesktop.FileManager1.service";
       "dbus-1/services/org.gnome.Nautilus.service".source =
         "${pkgs.nautilus}/share/dbus-1/services/org.gnome.Nautilus.service";
-    };
 
     # gvfs's own D-Bus services: gvfsd (the daemon behind trash://) and the
     # volume monitors behind the USB/SD/MTP "places". Same VM-bus blindness
@@ -49,7 +48,7 @@
     # machine's own job — GIO_EXTRA_MODULES is session-wide: NixOS machines
     # get it from services.gvfs, the VM exports it in .zprofile before
     # exec'ing niri (see ../../local/kvm-ubuntu/).
-    xdg.dataFile = lib.listToAttrs (map
+    } // lib.listToAttrs (map
       (name: lib.nameValuePair "dbus-1/services/${name}" {
         source = "${pkgs.gvfs}/share/dbus-1/services/${name}";
       })
