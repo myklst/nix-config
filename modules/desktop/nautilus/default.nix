@@ -23,5 +23,23 @@
       enable = true;
       defaultApplications."inode/directory" = [ "org.gnome.Nautilus.desktop" ];
     };
+
+    # "Show in folder" in a browser's download list doesn't spawn Nautilus
+    # directly — it asks D-Bus to do it, through the standard
+    # org.freedesktop.FileManager1 interface the package ships a service file
+    # for. Neither machine's system bus scans the Nix home profile for service
+    # files (the Ubuntu VM's D-Bus only looks at its own directories; on the
+    # NixOS box the home profile isn't in the system bus's search path either),
+    # so without the links below the call dies with ServiceUnknown and nothing
+    # opens at all. (Chrome tries the portal's OpenURI.OpenDirectory first,
+    # but that interface isn't exported here — xdg-portal/ routes nothing to
+    # AppChooser — so it always falls back to FileManager1.) ~/.local/share is
+    # always searched, no environment needed; same trick as ../../xdg-portal/.
+    xdg.dataFile = {
+      "dbus-1/services/org.freedesktop.FileManager1.service".source =
+        "${pkgs.nautilus}/share/dbus-1/services/org.freedesktop.FileManager1.service";
+      "dbus-1/services/org.gnome.Nautilus.service".source =
+        "${pkgs.nautilus}/share/dbus-1/services/org.gnome.Nautilus.service";
+    };
   };
 }
