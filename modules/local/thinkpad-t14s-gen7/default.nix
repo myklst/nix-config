@@ -59,7 +59,18 @@ let
 # on first run the distribution's own conf is seeded into it, so hbase-site.xml
 # (the internal cluster config) can be edited there without touching the flake.
 export JAVA_HOME="${pkgs.jdk11}"
-export ALIHBASE_HOME="$(dirname -- "$0")/../share/alihbase"
+# Resolve symlinks in $0: home-manager installs bin/hbase as a profile
+# symlink, so $0 may be a symlink into the store's actual package file.
+_source="$0"
+while [ -h "$_source" ]; do
+  _dir=$(CDPATH='' cd -- "$(dirname -- "$_source")" && pwd)
+  _source=$(readlink -- "$_source")
+  case "$_source" in
+    /*) ;;
+    *) _source="$_dir/$_source" ;;
+  esac
+done
+export ALIHBASE_HOME="$(CDPATH='' cd -- "$(dirname -- "$_source")/../share/alihbase" && pwd)"
 if [ -z "$HBASE_LOG_DIR" ]; then
   HBASE_LOG_DIR="$HOME/.local/state/alihbase/logs"
 fi
