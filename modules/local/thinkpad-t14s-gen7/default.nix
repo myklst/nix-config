@@ -152,6 +152,18 @@ in
           # Without this, the next nixos-rebuild --flake stops working.
           nix.settings.experimental-features = [ "nix-command" "flakes" ];
 
+          # Old generations never go away on their own: every switch adds one,
+          # and each keeps its full closure (multi-GB). Keep the last two
+          # weeks, garbage-collect the rest weekly. This covers the system
+          # profile and the home-manager user profile mounted under it
+          # (useUserPackages puts it in /nix/var/nix/profiles/per-user/).
+          # Rollbacks older than that are gone; current and running ones stay.
+          nix.gc = {
+            automatic = true;
+            dates = "weekly";
+            options = "--delete-older-than 14d";
+          };
+
           users.users.nixos = {
             isNormalUser = true;
             # networkmanager: manage NetworkManager connections (import VPN
