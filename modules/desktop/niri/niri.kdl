@@ -526,7 +526,12 @@ binds {
     // team's annotation tool, but its portal chain hangs on niri — removed.)
     Print hotkey-overlay-title="Screenshot: Select" { screenshot; }
     Shift+Print hotkey-overlay-title="Screenshot: Whole Screen" { screenshot-screen; }
-    Alt+Print hotkey-overlay-title="Screenshot: Current Window" { screenshot-window; }
+    // Focused window + satty. screenshot-window has no --write-to-path, but
+    // it always puts the image on the clipboard — so --write-to-disk false
+    // (keep ~/Pictures/Screenshots clean), then wl-paste pulls the PNG out
+    // for satty (../wl-clipboard/). satty's copy button re-copies the
+    // annotated version over the raw one.
+    Alt+Print hotkey-overlay-title="Screenshot: Annotate Window" { spawn-sh "f=$(mktemp /tmp/annotate-XXXXXX.png); niri msg action screenshot-window --write-to-disk false && wl-paste -t image/png > \"$f\" && satty -f \"$f\"; rm -f \"$f\""; }
     // Region capture + satty for annotation (arrows, text, redaction);
     // save or copy straight from the editor (../screenshots/). Through a
     // temp file, not a pipe: satty 0.22 gives up on stdin if the writer
