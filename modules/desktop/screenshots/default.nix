@@ -35,10 +35,14 @@
     # copy/save — the editor window closing (early-exit) is feedback
     # enough, and the toast over the notification center is just noise on
     # every annotated screenshot.
+    # copy-command: GTK's clipboard selection dies with the app on
+    # Wayland, so the copy has to go through wl-copy, which forks into the
+    # background and keeps serving the selection after satty exits.
     # Everything else stays at satty's defaults.
     xdg.configFile."satty/config.toml".text = ''
       [general]
       disable-notifications = true
+      copy-command = "wl-copy"
       actions-on-enter = ["save-to-clipboard", "exit"]
     '';
   };
