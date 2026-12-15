@@ -28,5 +28,14 @@
   homeModules.desktop = { pkgs, ... }: {
     home.packages = [ pkgs.grim pkgs.slurp pkgs.satty ];
     home.file."Pictures/Screenshots/.keep".text = "";
+
+    # satty: no desktop notification on copy/save — the editor window
+    # closing (early-exit) is feedback enough, and the toast over the
+    # notification center is just noise on every annotated screenshot.
+    # Everything else stays at satty's defaults.
+    xdg.configFile."satty/config.toml".text = ''
+      [general]
+      disable-notifications = true
+    '';
   };
 }
