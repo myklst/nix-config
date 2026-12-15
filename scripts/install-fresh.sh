@@ -12,7 +12,7 @@
 # there too, or the first boot lands in an emergency shell.
 #
 # Usage (in the ISO environment, network up):
-#   curl -LO https://raw.githubusercontent.com/myklst/nix-config/feature/first-implementation/scripts/install-fresh.sh
+#   curl -LO https://raw.githubusercontent.com/myklst/nix-config/main/scripts/install-fresh.sh
 #   DISK=/dev/nvme0n1 bash install-fresh.sh
 #
 # Tunables (environment variables):
