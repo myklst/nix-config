@@ -14,6 +14,14 @@
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
 
+  # Cap the boot menu at the newest 10 generations. Entries live on the
+  # 1GB ESP, and while generations sharing a kernel share its copy too,
+  # the menu itself gets unwieldy fast without a limit (24 entries after
+  # a few months of switching). Older entries are pruned on every switch;
+  # the generations themselves are nix.gc's job (see
+  # ../modules/local/thinkpad-t14s-gen7/).
+  boot.loader.systemd-boot.configurationLimit = 10;
+
   # Latest kernel, not the channel's LTS (6.18): this is a ThinkPad
   # T14s Gen 7 (Krackan Point) — its onboard audio is an ACP 7.x DSP
   # with SoundWire codecs, and 6.18's snd_pci_ps scans for the
