@@ -530,8 +530,13 @@ binds {
     // it always puts the image on the clipboard — so --write-to-disk false
     // (keep ~/Pictures/Screenshots clean), then wl-paste pulls the PNG out
     // for satty (../wl-clipboard/). satty's copy button re-copies the
-    // annotated version over the raw one.
-    Alt+Print hotkey-overlay-title="Screenshot: Annotate Window" { spawn-sh "f=$(mktemp /tmp/annotate-XXXXXX.png); niri msg action screenshot-window --write-to-disk false && wl-paste -t image/png > \"$f\" && satty -f \"$f\"; rm -f \"$f\""; }
+    // annotated version over the raw one. The clipboard is set
+    // asynchronously (niri encodes the PNG in a thread and only then sets
+    // the selection on the main thread), so the poll loop waits for
+    // wl-paste to return a non-empty PNG — without it satty sometimes opens
+    // on an empty image and exits right away. All $ expansion happens in
+    // the shell; KDL only needs the \" escapes.
+    Alt+Print hotkey-overlay-title="Screenshot: Annotate Window" { spawn-sh "f=$(mktemp /tmp/annotate-XXXXXX.png); niri msg action screenshot-window --write-to-disk false && for i in $(seq 1 30); do wl-paste -t image/png > \"$f\" 2>/dev/null && [ -s \"$f\" ] && break; sleep 0.1; done && satty -f \"$f\"; rm -f \"$f\""; }
     // Region capture + satty for annotation (arrows, text, redaction);
     // save or copy straight from the editor (../screenshots/). Through a
     // temp file, not a pipe: satty 0.22 gives up on stdin if the writer
